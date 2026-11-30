@@ -7,7 +7,6 @@ import { BrandItem } from '../models/brands.model';
 import { CreateNewMenuOption } from '../models/create-new.model';
 import { Language } from '../models/language.model';
 import { MegaMenuItem } from '../models/mega-menu.model';
-import { NotificationItem } from '../models/notification.model';
 import { ProfileOptionItem } from '../models/profileoption.model';
 import { SearchResultItem, SearchUserItem } from '../models/search.model';
 import { CommonModule } from '@angular/common';
@@ -18,6 +17,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { JoyrideModule } from 'ngx-joyride';
 import { CountrySelectorComponent } from '../country-selector/country-selector.component';
 import { AvatarOnboardingComponent } from '../avatar-onboarding/avatar-onboarding.component';
+import { NotificationBellComponent } from '../notification-bell/notification-bell.component';
 
 @Component({
   selector: 'app-topbar',
@@ -32,6 +32,7 @@ import { AvatarOnboardingComponent } from '../avatar-onboarding/avatar-onboardin
     TranslocoModule,
     CountrySelectorComponent,
     AvatarOnboardingComponent,
+    NotificationBellComponent,
     JoyrideModule,
   ],
 })
@@ -40,7 +41,6 @@ export class TopbarComponent implements OnInit {
   @Input() leftSidebarTheme: string = 'light';
   createMenuOptions: CreateNewMenuOption[] = [];
   megaMenuItems: MegaMenuItem[] = [];
-  notificationList: NotificationItem[] = [];
   profileOptions: ProfileOptionItem[] = [];
   searchResults: SearchResultItem[] = [];
   searchUsers: SearchUserItem[] = [];
@@ -61,7 +61,6 @@ export class TopbarComponent implements OnInit {
   ngOnInit(): void {
     this._fetchMenus();
     this._fetchSearchData();
-    this._fetchNotifications();
     this._fetchProfileOptions();
 
     this.loggedInUser = this.authService.currentUser();
@@ -143,71 +142,6 @@ export class TopbarComponent implements OnInit {
           'Gallery Pages',
           'Maintenance & Coming Soon',
         ],
-      },
-    ];
-  }
-
-  /**
-   * Fetches notifications
-   */
-  _fetchNotifications(): void {
-    this.notificationList = [
-      {
-        text: 'Caleb Flakelar commented on Admin',
-        isActive: true,
-        subText: '1 min ago',
-        icon: 'mdi mdi-comment-account-outline',
-        bgColor: 'primary',
-        redirectTo: '/dashboard',
-      },
-      {
-        text: 'New user registered.',
-        subText: '5 min ago',
-        icon: 'mdi mdi-account-plus',
-        bgColor: 'info',
-        redirectTo: '/dashboard',
-      },
-      {
-        text: 'Cristina Pride',
-        subText: 'Hi, How are you? What about our next meeting',
-        avatar: 'assets/images/users/user-4.jpg',
-        bgColor: 'success',
-        redirectTo: '/dashboard',
-      },
-      {
-        text: 'Caleb Flakelar commented on Admin',
-        subText: '2 days ago',
-        icon: 'mdi mdi-comment-account-outline',
-        bgColor: 'danger',
-        redirectTo: '/dashboard',
-      },
-      {
-        text: 'Caleb Flakelar commented on Admin',
-        subText: '1 min ago',
-        icon: 'mdi mdi-comment-account-outline',
-        bgColor: 'primary',
-        redirectTo: '/dashboard',
-      },
-      {
-        text: 'New user registered.',
-        subText: '5 min ago',
-        icon: 'mdi mdi-account-plus',
-        bgColor: 'info',
-        redirectTo: '/dashboard',
-      },
-      {
-        text: 'Cristina Pride',
-        subText: 'Hi, How are you? What about our next meeting',
-        avatar: 'assets/images/users/user-1.jpg',
-        bgColor: 'success',
-        redirectTo: '/dashboard',
-      },
-      {
-        text: 'Caleb Flakelar commented on Admin',
-        subText: '2 days ago',
-        icon: 'mdi mdi-comment-account-outline',
-        bgColor: 'danger',
-        redirectTo: '/dashboard',
       },
     ];
   }
