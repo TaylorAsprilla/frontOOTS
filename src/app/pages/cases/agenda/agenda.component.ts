@@ -28,9 +28,9 @@ import { MyAppointment, MyWorkService, localDay } from '../../../core/services/m
           <p class="text-muted mb-0">{{ 'agenda.description' | transloco }}</p>
         </div>
         <div class="small">
-          <span class="badge bg-danger me-1">{{ 'myDay.level.overdue' | transloco }}</span>
+          <span class="badge bg-danger text-white me-1">{{ 'myDay.level.overdue' | transloco }}</span>
           <span class="badge bg-warning text-dark me-1">{{ 'myDay.level.today' | transloco }}</span>
-          <span class="badge bg-info">{{ 'myDay.level.upcoming' | transloco }}</span>
+          <span class="badge bg-info text-white">{{ 'myDay.level.upcoming' | transloco }}</span>
         </div>
       </div>
 

@@ -161,6 +161,22 @@ describe('Cases by status summary', () => {
       fixture.detectChanges();
       const element: HTMLElement = fixture.nativeElement;
       expect(q(element, 'my-day-appointment').length).toBe(3);
+      // Calendario: un cuadro por día, empezando por hoy
+      const cells = q(element, 'my-day-cell');
+      expect(cells.length).toBe(7);
+      expect(component.myDayWeek.map((d) => d.date)).toEqual([
+        '2026-03-03', '2026-03-04', '2026-03-05', '2026-03-06', '2026-03-07', '2026-03-08', '2026-03-09',
+      ]);
+      expect(cells[0].classList.contains('is-today')).toBeTrue();
+      expect(cells[1].classList.contains('is-today')).toBeFalse();
+      // Cada cita cae en el cuadro de su día
+      expect(component.myDayWeek.map((d) => d.appointments.map((a) => a.id))).toEqual([[2], [], [], [3], [], [], []]);
+      // La vencida va aparte, en rojo y con letra blanca
+      const overdue = q(element, 'my-day-overdue');
+      expect(overdue.length).toBe(1);
+      expect(component.overdueAppointments.map((a) => a.id)).toEqual([1]);
+      expect(overdue[0].querySelector('.my-day-chip')?.classList.contains('text-white')).toBeTrue();
+      expect(element.querySelector('.badge.bg-danger')?.classList.contains('text-white')).toBeTrue();
       expect(q(element, 'my-day-inactive').length).toBe(1);
       expect(q(element, 'my-day-reports').length).toBe(1);
       expect(component.myDay!.appointments.map((a) => component.appointmentLevel(a))).toEqual(['overdue', 'today', 'upcoming']);
@@ -178,6 +194,9 @@ describe('Cases by status summary', () => {
       component.loadMyDay();
       fixture.detectChanges();
       expect(q(fixture.nativeElement, 'my-day-empty').length).toBe(1);
+      // El calendario se muestra igual, con los días libres
+      expect(q(fixture.nativeElement, 'my-day-cell').length).toBe(7);
+      expect(q(fixture.nativeElement, 'my-day-overdue').length).toBe(0);
     });
 
     it('offers a retry when it cannot be loaded', () => {

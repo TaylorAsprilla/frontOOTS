@@ -1649,6 +1649,7 @@
     "cancel": "Cancelar"
   },
   "myDay": {
+    "overdueTitle": "Citas vencidas ({{count}})",
     "title": "Mi día",
     "openAgenda": "Ver agenda",
     "error": "No se pudo cargar la información de hoy.",
