@@ -1650,6 +1650,7 @@
     "cancel": "Cancel"
   },
   "myDay": {
+    "overdueTitle": "Overdue appointments ({{count}})",
     "title": "My day",
     "openAgenda": "Open agenda",
     "error": "Today's information could not be loaded.",

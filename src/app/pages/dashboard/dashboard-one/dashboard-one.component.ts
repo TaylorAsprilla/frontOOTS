@@ -12,7 +12,7 @@ import { StatisticsCard1 } from 'src/app/shared/widget/statistics-card/statistic
 import { ChartOptions } from '../../charts/apex/apex-chart.model';
 import { RevenueHistory, UserBalance } from './dashboard-one.model';
 import { REVENUEHISTORYDATA, USERBALANCEDATA } from './data';
-import { MyAppointment, MyDay, MyStats, MyWorkService } from 'src/app/core/services/my-work.service';
+import { MyAppointment, MyDay, MyStats, MyWorkService, localDay } from 'src/app/core/services/my-work.service';
 import { QuickNoteModalComponent } from 'src/app/shared/components/quick-note-modal/quick-note-modal.component';
 import { Subject, takeUntil } from 'rxjs';
 
@@ -101,6 +101,10 @@ export class DashboardOneComponent implements OnInit, OnDestroy {
   myDay: MyDay | null = null;
   myDayLoading = false;
   myDayError = false;
+  /** Calendario de "Mi día": un cuadro por día, de hoy en adelante */
+  myDayWeek: { date: string; isToday: boolean; appointments: MyAppointment[] }[] = [];
+  /** Citas con fecha anterior a hoy en casos abiertos */
+  overdueAppointments: MyAppointment[] = [];
 
   ngOnInit(): void {
     this.date = this.calendar.getToday();
@@ -182,14 +186,31 @@ export class DashboardOneComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (day) => {
           this.myDay = day;
+          this.buildMyDayWeek(day);
           this.myDayLoading = false;
         },
         error: () => {
           this.myDay = null;
+          this.myDayWeek = [];
+          this.overdueAppointments = [];
           this.myDayLoading = false;
           this.myDayError = true;
         },
       });
+  }
+
+  /** Reparte las citas en un cuadro por día (hoy y los días siguientes) y separa las vencidas */
+  private buildMyDayWeek(day: MyDay): void {
+    const start = this.asLocalDate(day.today);
+    this.myDayWeek = Array.from({ length: day.upcomingDays }, (_, index) => {
+      const date = localDay(new Date(start.getFullYear(), start.getMonth(), start.getDate() + index));
+      return {
+        date,
+        isToday: index === 0,
+        appointments: day.appointments.filter((a) => a.date === date),
+      };
+    });
+    this.overdueAppointments = day.appointments.filter((a) => a.overdue);
   }
 
   /** 'overdue' | 'today' | 'upcoming' según la fecha local de la cita */
@@ -207,6 +228,11 @@ export class DashboardOneComponent implements OnInit, OnDestroy {
   get myDayIsEmpty(): boolean {
     const day = this.myDay;
     return !!day && day.appointments.length === 0 && day.inactiveCases.length === 0 && day.pendingTransferReports === 0;
+  }
+
+  /** Etiqueta de una cita en el calendario: hora (si tiene) y participante */
+  appointmentLabel(appointment: MyAppointment): string {
+    return `${appointment.participant.name} · ${appointment.caseNumber || '#' + appointment.caseId}`;
   }
 
   /** Nota de progreso rápida desde "Mi día" */

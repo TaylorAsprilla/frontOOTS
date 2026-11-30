@@ -68,11 +68,16 @@
   <div class="col-12">
     <div class="card" data-testid="my-day">
       <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <h4 class="header-title mb-0"><i class="mdi mdi-calendar-check-outline me-1"></i>{{ 'myDay.title' | transloco }}</h4>
-          <a [routerLink]="['/cases/agenda']" class="btn btn-sm btn-outline-primary">
-            <i class="mdi mdi-calendar-month-outline me-1"></i>{{ 'myDay.openAgenda' | transloco }}
-          </a>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="badge bg-danger text-white">{{ 'myDay.level.overdue' | transloco }}</span>
+            <span class="badge bg-warning text-dark">{{ 'myDay.level.today' | transloco }}</span>
+            <span class="badge bg-info text-white">{{ 'myDay.level.upcoming' | transloco }}</span>
+            <a [routerLink]="['/cases/agenda']" class="btn btn-sm btn-outline-primary ms-1">
+              <i class="mdi mdi-calendar-month-outline me-1"></i>{{ 'myDay.openAgenda' | transloco }}
+            </a>
+          </div>
         </div>
 
         @if (myDayLoading) {
@@ -83,92 +88,93 @@
             <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadMyDay()">{{ 'myDay.retry' | transloco }}</button>
           </div>
         } @else if (myDay) {
-          @if (myDayIsEmpty) {
-            <p class="text-muted mb-0" data-testid="my-day-empty">
-              <i class="mdi mdi-check-circle-outline text-success me-1"></i>{{ 'myDay.empty' | transloco }}
-            </p>
-          } @else {
-            <div class="row g-3">
-              <div class="col-lg-6">
-                <h6 class="text-uppercase text-muted">{{ 'myDay.appointments' | transloco: { days: myDay.upcomingDays } }}</h6>
-                @if (myDay.appointments.length === 0) {
-                  <p class="text-muted small mb-0">{{ 'myDay.noAppointments' | transloco }}</p>
-                } @else {
-                  <ul class="list-group list-group-flush">
-                    @for (item of myDay.appointments; track item.id) {
-                      <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2" data-testid="my-day-appointment">
-                        <div>
-                          <span
-                            class="badge me-1"
-                            [ngClass]="{
-                              'bg-danger': appointmentLevel(item) === 'overdue',
-                              'bg-warning text-dark': appointmentLevel(item) === 'today',
-                              'bg-info': appointmentLevel(item) === 'upcoming'
-                            }"
-                          >
-                            {{ 'myDay.level.' + appointmentLevel(item) | transloco }}
-                          </span>
-                          <strong>{{ item.participant.name }}</strong>
-                          <div class="small text-muted">
-                            {{ asLocalDate(item.date) | localizedDate }}
-                            @if (item.time) {
-                              · {{ item.time }}
-                            }
-                            · {{ item.caseNumber || '#' + item.caseId }}
-                          </div>
-                        </div>
-                        <div class="text-nowrap">
-                          <button type="button" class="btn btn-xs btn-light" (click)="openQuickNote(item)" [title]="'quickNote.title' | transloco">
-                            <i class="mdi mdi-note-plus-outline text-success"></i>
-                          </button>
-                          <a [routerLink]="['/cases/detail', item.caseId]" class="btn btn-xs btn-light" [title]="'app.view' | transloco">
-                            <i class="mdi mdi-eye text-info"></i>
-                          </a>
-                        </div>
-                      </li>
-                    }
-                  </ul>
+          <!-- Citas vencidas -->
+          @if (overdueAppointments.length > 0) {
+            <div class="my-day-overdue mb-3" data-testid="my-day-overdue">
+              <div class="my-day-overdue-title text-white">
+                <i class="mdi mdi-alert-circle-outline me-1"></i>{{ 'myDay.overdueTitle' | transloco: { count: overdueAppointments.length } }}
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                @for (item of overdueAppointments; track item.id) {
+                  <span class="my-day-chip text-white" data-testid="my-day-appointment">
+                    <a [routerLink]="['/cases/detail', item.caseId]" class="text-white text-decoration-none">
+                      <strong>{{ item.participant.name }}</strong>
+                      <span class="ms-1">{{ asLocalDate(item.date) | localizedDate }}</span>
+                    </a>
+                    <button type="button" class="my-day-note text-white" (click)="openQuickNote(item)" [title]="'quickNote.title' | transloco">
+                      <i class="mdi mdi-note-plus-outline"></i>
+                    </button>
+                  </span>
                 }
               </div>
+            </div>
+          }
 
-              <div class="col-lg-6">
-                <h6 class="text-uppercase text-muted">{{ 'myDay.inactive' | transloco: { days: myDay.inactiveDays } }}</h6>
-                @if (myDay.inactiveCases.length === 0) {
-                  <p class="text-muted small">{{ 'myDay.noInactive' | transloco }}</p>
-                } @else {
-                  <ul class="list-group list-group-flush mb-2">
-                    @for (item of myDay.inactiveCases; track item.caseId) {
-                      <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2" data-testid="my-day-inactive">
-                        <div>
-                          <strong>{{ item.participant.name }}</strong>
-                          <div class="small text-muted">
-                            {{ item.caseNumber || '#' + item.caseId }} · {{ 'myDay.lastActivity' | transloco }}
-                            {{ item.lastActivity | localizedDate }}
-                          </div>
-                        </div>
-                        <div class="text-nowrap">
-                          <button type="button" class="btn btn-xs btn-light" (click)="openQuickNote(item)" [title]="'quickNote.title' | transloco">
-                            <i class="mdi mdi-note-plus-outline text-success"></i>
-                          </button>
-                          <a [routerLink]="['/cases/detail', item.caseId]" class="btn btn-xs btn-light" [title]="'app.view' | transloco">
-                            <i class="mdi mdi-eye text-info"></i>
-                          </a>
-                        </div>
-                      </li>
-                    }
-                  </ul>
-                  @if (myDay.moreInactiveCases) {
-                    <p class="text-muted small">{{ 'myDay.moreInactive' | transloco }}</p>
-                  }
+          <!-- Calendario: un cuadro por día -->
+          <div class="my-day-week" data-testid="my-day-week">
+            @for (day of myDayWeek; track day.date) {
+              <div class="my-day-cell" [class.is-today]="day.isToday" data-testid="my-day-cell">
+                <div class="my-day-cell-head">
+                  <span class="my-day-weekday">{{ asLocalDate(day.date) | localizedDate: 'EEE' }}</span>
+                  <span class="my-day-number">{{ asLocalDate(day.date) | localizedDate: 'd' }}</span>
+                </div>
+                @for (item of day.appointments; track item.id) {
+                  <div class="my-day-event" [class.is-today]="day.isToday" data-testid="my-day-appointment">
+                    <a [routerLink]="['/cases/detail', item.caseId]" class="my-day-event-link" [title]="appointmentLabel(item)">
+                      @if (item.time) {
+                        <span class="my-day-time">{{ item.time }}</span>
+                      }
+                      <span class="my-day-name">{{ item.participant.name }}</span>
+                    </a>
+                    <button type="button" class="my-day-note" (click)="openQuickNote(item)" [title]="'quickNote.title' | transloco">
+                      <i class="mdi mdi-note-plus-outline"></i>
+                    </button>
+                  </div>
+                } @empty {
+                  <div class="my-day-free">—</div>
                 }
+              </div>
+            }
+          </div>
 
-                @if (myDay.pendingTransferReports > 0) {
+          @if (myDayIsEmpty) {
+            <p class="text-muted mt-3 mb-0" data-testid="my-day-empty">
+              <i class="mdi mdi-check-circle-outline text-success me-1"></i>{{ 'myDay.empty' | transloco }}
+            </p>
+          }
+
+          <!-- Pendientes -->
+          @if (myDay.inactiveCases.length > 0 || myDay.pendingTransferReports > 0) {
+            <div class="row g-3 mt-1">
+              @if (myDay.inactiveCases.length > 0) {
+                <div class="col-lg-8">
+                  <h6 class="text-uppercase text-muted">{{ 'myDay.inactive' | transloco: { days: myDay.inactiveDays } }}</h6>
+                  <div class="d-flex flex-wrap gap-2">
+                    @for (item of myDay.inactiveCases; track item.caseId) {
+                      <span class="my-day-pending" data-testid="my-day-inactive">
+                        <a [routerLink]="['/cases/detail', item.caseId]" class="text-reset text-decoration-none">
+                          <strong>{{ item.participant.name }}</strong>
+                          <small class="text-muted ms-1">{{ 'myDay.lastActivity' | transloco }} {{ item.lastActivity | localizedDate }}</small>
+                        </a>
+                        <button type="button" class="my-day-note" (click)="openQuickNote(item)" [title]="'quickNote.title' | transloco">
+                          <i class="mdi mdi-note-plus-outline text-success"></i>
+                        </button>
+                      </span>
+                    }
+                  </div>
+                  @if (myDay.moreInactiveCases) {
+                    <p class="text-muted small mt-2 mb-0">{{ 'myDay.moreInactive' | transloco }}</p>
+                  }
+                </div>
+              }
+              @if (myDay.pendingTransferReports > 0) {
+                <div class="col-lg-4">
                   <a [routerLink]="['/cases/transfer-reports']" class="alert alert-warning d-block mb-0" data-testid="my-day-reports">
                     <i class="mdi mdi-file-document-edit-outline me-1"></i>
                     {{ 'myDay.transferReports' | transloco: { count: myDay.pendingTransferReports } }}
                   </a>
-                }
-              </div>
+                </div>
+              }
             </div>
           }
         }
