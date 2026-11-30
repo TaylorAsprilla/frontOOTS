@@ -1,4 +1,5 @@
-import { APP_INITIALIZER, ApplicationConfig, importProvidersFrom } from '@angular/core';
+import { APP_INITIALIZER, ApplicationConfig, ErrorHandler, importProvidersFrom } from '@angular/core';
+import { ChunkReloadErrorHandler } from './app/core/helpers/chunk-reload-error-handler';
 import { CountryService } from './app/core/services/country.service';
 import { provideHttpClient, withInterceptorsFromDi, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
@@ -57,6 +58,8 @@ export const appConfig: ApplicationConfig = {
       SweetAlert2Module.forRoot(),
     ),
     Title,
+    // Tras un despliegue, recarga la página si falta un archivo de la versión anterior
+    { provide: ErrorHandler, useClass: ChunkReloadErrorHandler },
     { provide: HTTP_INTERCEPTORS, useClass: LoggingInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
