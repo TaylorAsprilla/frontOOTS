@@ -16,4 +16,6 @@ export interface MenuItem {
   approverOnly?: boolean;
   /** Visible para los profesionales que elaboran informes de transferencia */
   reporterOnly?: boolean;
+  /** Se oculta a ADMIN y ADMIN_COUNTRY (ya lo tienen en la sección Administrador) */
+  hideForAdmins?: boolean;
 }

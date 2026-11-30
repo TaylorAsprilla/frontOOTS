@@ -78,6 +78,7 @@
     "transferReports": "Informes de transferencia",
     "supervision": "Supervisión",
     "transferApprovals": "Aprobar transferencias",
+    "transferHistory": "Historial de transferencias",
     "management": "Gestión",
     "calendar": "Calendario",
     "chat": "Chat",
@@ -1600,6 +1601,84 @@
     },
     "comingSoonTitle": "Próximamente",
     "comingSoonMessage": "La vista administrativa de todos los casos estará disponible muy pronto."
+  },
+  "transferHistory": {
+    "title": "Historial de Transferencias",
+    "description": "Consulta y trazabilidad de las transferencias realizadas en OOTS.",
+    "available": "{{count}} transferencias disponibles",
+    "updatedAt": "Última actualización",
+    "summaryError": "No se pudieron cargar los indicadores.",
+    "retry": "Reintentar",
+    "error": "No se pudo cargar el historial de transferencias.",
+    "empty": "No hay transferencias que coincidan con la consulta.",
+    "viewTrace": "Trazabilidad",
+    "pageSize": "Registros por página",
+    "showing": "Mostrando {{count}} de {{total}}",
+    "cards": {
+      "total": "Total de transferencias",
+      "participants": "Participantes afectados",
+      "cases": "Casos transferidos",
+      "period": "Transferencias del período"
+    },
+    "filters": {
+      "search": "Buscar",
+      "searchPlaceholder": "Participante, documento o caso",
+      "status": "Estado",
+      "from": "Desde",
+      "to": "Hasta",
+      "country": "País",
+      "all": "Todos",
+      "requestedBy": "Realizada por",
+      "previous": "Responsable anterior",
+      "new": "Nuevo responsable",
+      "clear": "Limpiar filtros"
+    },
+    "status": {
+      "APPROVED": "Aprobada",
+      "ALL": "Todas",
+      "PENDING": "Pendiente de aprobación",
+      "AWAITING_REPORT": "Esperando informe",
+      "REJECTED": "Rechazada"
+    },
+    "type": {
+      "CASE": "Caso"
+    },
+    "columns": {
+      "date": "Fecha y hora",
+      "type": "Tipo",
+      "identification": "Identificación",
+      "participant": "Participante",
+      "previous": "Responsable anterior",
+      "new": "Nuevo responsable",
+      "requestedBy": "Realizada por",
+      "country": "País",
+      "reason": "Motivo",
+      "action": "Acción"
+    },
+    "detail": {
+      "title": "Detalle de la transferencia",
+      "close": "Cerrar",
+      "error": "No se pudo cargar el detalle.",
+      "id": "Transferencia",
+      "reviewNote": "Observación de la revisión",
+      "report": "Informe de transferencia",
+      "workSummary": "Labor realizada",
+      "assessment": "Ponderación",
+      "achievements": "Logros",
+      "recommendations": "Recomendaciones"
+    },
+    "timeline": {
+      "title": "Historial de asignaciones",
+      "ofCase": "Del caso",
+      "ofParticipant": "Del participante",
+      "empty": "No hay movimientos registrados.",
+      "initial": "Registro inicial",
+      "case": "Caso",
+      "responsible": "Responsable",
+      "requestedBy": "Realizada por",
+      "approvedBy": "Aprobada por",
+      "note": "Solo se muestran movimientos registrados; un dato vacío (—) significa que no quedó registrado."
+    }
   },
   "notificationCenter": {
     "title": "Notificaciones",

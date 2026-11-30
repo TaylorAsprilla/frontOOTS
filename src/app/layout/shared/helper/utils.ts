@@ -122,6 +122,7 @@ const filterMenuByRole = (
   return menuItems
     .filter((item) => !item.approverOnly || isAdmin || isAdminCountry || canApproveTransfers)
     .filter((item) => !item.reporterOnly || isAdmin || canWriteTransferReports)
+    .filter((item) => !item.hideForAdmins || !(isAdmin || isAdminCountry))
     .filter((item) => isAdmin || !item.adminOnly || (isAdminCountry && !!item.countryAdminAllowed))
     .map((item) => {
       if (item.children && item.children.length) {
