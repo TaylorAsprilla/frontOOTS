@@ -23,6 +23,7 @@ import {
   LoginHistoryResponse,
 } from '../interfaces/auth.interface';
 import { TokenStorageService } from './token-storage.service';
+import { FormDraftService } from './form-draft.service';
 import { CountryService } from './country.service';
 import { environment } from 'src/environments/environment';
 
@@ -34,6 +35,7 @@ export class AuthenticationService {
     private http: HttpClient,
     private tokenStorage: TokenStorageService,
     private countryService: CountryService,
+    private formDrafts: FormDraftService,
   ) {}
 
   /**
@@ -148,6 +150,9 @@ export class AuthenticationService {
   logoutRemote(): Observable<LogoutResponse> {
     const refreshToken = this.tokenStorage.getRefreshToken();
     const body = refreshToken ? { refresh_token: refreshToken } : {};
+    // Cierre de sesión voluntario: no se dejan borradores con datos personales.
+    // (Si la sesión solo venció, el borrador se conserva para no perder el trabajo.)
+    this.formDrafts.clearAll();
     return this.http.post<LogoutResponse>(`${this.API_URL}/auth/logout`, body).pipe(
       map((res) => {
         this.tokenStorage.clearSession();

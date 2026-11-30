@@ -34,6 +34,16 @@
             <div class="col-md-4 text-end mb-3">
               <div class="btn-group" role="group">
                 <button
+                  type="button"
+                  class="btn btn-outline-success"
+                  (click)="exportCsv()"
+                  [disabled]="isLoading || totalItems === 0"
+                  data-testid="export-csv"
+                >
+                  <i class="mdi mdi-file-excel-outline"></i>
+                  <span class="ms-1">{{ 'participants.export.button' | transloco }}</span>
+                </button>
+                <button
                   class="btn btn-info ms-2"
                   (click)="loadParticipants()"
                   [disabled]="isLoading"

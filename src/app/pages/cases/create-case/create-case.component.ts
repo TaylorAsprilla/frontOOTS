@@ -1231,8 +1231,11 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
    */
   private mapProgressNoteToDto(note: any): ProgressNoteDto {
     const attended = note.attended !== false;
+    // Con id, el backend conserva la nota tal cual (fecha de registro y autor)
+    const id = note.id ? { id: Number(note.id) } : {};
     if (!attended) {
       return {
+        ...id,
         startDate: note.startDate,
         startTime: note.startTime || undefined,
         attended: false,
@@ -1240,6 +1243,7 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
       };
     }
     return {
+      ...id,
       startDate: note.startDate,
       endDate: note.endDate || undefined,
       startTime: note.startTime,

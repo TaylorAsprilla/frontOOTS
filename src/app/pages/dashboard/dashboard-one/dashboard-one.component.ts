@@ -2,7 +2,7 @@ import { Component, Injectable, OnInit, inject, OnDestroy } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { NgbDatepickerModule, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDatepickerModule, NgbDropdownModule, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslocoModule } from '@ngneat/transloco';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { LocalizedDatePipe } from 'src/app/core/pipes/localized-date.pipe';
@@ -12,12 +12,9 @@ import { StatisticsCard1 } from 'src/app/shared/widget/statistics-card/statistic
 import { ChartOptions } from '../../charts/apex/apex-chart.model';
 import { RevenueHistory, UserBalance } from './dashboard-one.model';
 import { REVENUEHISTORYDATA, USERBALANCEDATA } from './data';
-import { ParticipantService } from 'src/app/core/services/participant.service';
-import { AuthenticationService } from 'src/app/core/services/auth.service';
-import { CaseService } from 'src/app/core/services/case.service';
-import { RoleService } from 'src/app/core/services/role.service';
-import { NotificationService } from 'src/app/core/services/notification.service';
-import { Subject, takeUntil, forkJoin } from 'rxjs';
+import { MyAppointment, MyDay, MyStats, MyWorkService } from 'src/app/core/services/my-work.service';
+import { QuickNoteModalComponent } from 'src/app/shared/components/quick-note-modal/quick-note-modal.component';
+import { Subject, takeUntil } from 'rxjs';
 
 /**
  * This Service handles how the date is rendered and parsed from keyboard i.e. in the bound input field.
@@ -76,11 +73,8 @@ export class CustomDateParserFormatter extends NgbDateParserFormatter {
   providers: [{ provide: NgbDateParserFormatter, useClass: CustomDateParserFormatter }],
 })
 export class DashboardOneComponent implements OnInit, OnDestroy {
-  private readonly participantService = inject(ParticipantService);
-  private readonly authService = inject(AuthenticationService);
-  private readonly caseService = inject(CaseService);
-  private readonly roleService = inject(RoleService);
-  private readonly notificationService = inject(NotificationService);
+  private readonly myWork = inject(MyWorkService);
+  private readonly modalService = inject(NgbModal);
   private readonly calendar = inject(NgbCalendar);
   private readonly destroy$ = new Subject<void>();
 
@@ -103,8 +97,10 @@ export class DashboardOneComponent implements OnInit, OnDestroy {
 
   date!: NgbDateStruct;
 
-  private allCases: any[] = [];
-  private allParticipants: any[] = [];
+  /** Mi día: citas, casos inactivos e informes de transferencia por elaborar */
+  myDay: MyDay | null = null;
+  myDayLoading = false;
+  myDayError = false;
 
   ngOnInit(): void {
     this.date = this.calendar.getToday();
@@ -113,6 +109,7 @@ export class DashboardOneComponent implements OnInit, OnDestroy {
     this._fetchUserBalanceData();
     this._fetchRevenueHistoryData();
     this.loadDashboardData();
+    this.loadMyDay();
   }
 
   ngOnDestroy(): void {
@@ -121,111 +118,108 @@ export class DashboardOneComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Load all dashboard data (participants and cases)
+   * Carga las cifras del panel. El servidor las calcula (sin traer los
+   * listados) y decide el alcance: mis casos o, para ADMIN_COUNTRY, su país.
    */
-  loadDashboardData(): void {
-    const currentUser = this.authService.currentUser();
-
-    if (!currentUser || !currentUser.id) {
-      return;
-    }
-
-    const isAdminCountry = this.roleService.isAdminCountry();
-    if (isAdminCountry && !currentUser.country?.id) {
-      this.notificationService.showError('No se pudo obtener el país asignado al usuario');
-      return;
-    }
-
-    const participants = isAdminCountry && currentUser.country
-      ? this.participantService.getParticipantsByCountry(currentUser.country.id)
-      : this.participantService.getParticipantsByUser(currentUser.id);
-    const cases = isAdminCountry && currentUser.country
-      ? this.caseService.getCasesByCountry(currentUser.country.id)
-      : this.caseService.getCasesByUserId(currentUser.id);
-
-    forkJoin({
-      participants,
-      cases,
-    })
+  loadDashboardData(filter: { year?: number; month?: number } = {}): void {
+    this.myWork
+      .stats(filter)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (response) => {
-          this.allParticipants = response.participants?.data?.participants || [];
-          this.allCases = response.cases?.cases || [];
-          this.isFiltered = false;
-          this.applyStats(this.allCases, this.allParticipants);
-        },
-        error: (error) => {
-          console.error('Error loading dashboard data:', error);
-          // Initialize with empty data in case of error
+        next: (stats) => this.applyServerStats(stats),
+        error: () => {
+          // Sin datos: se muestran las tarjetas en cero
           this._updateStatisticsCards();
         },
       });
   }
 
-  /**
-   * Apply statistics for a given subset of cases and participants
-   */
-  private applyStats(cases: any[], participants: any[]): void {
-    this.totalParticipants = participants.length;
-    this.totalCases = cases.length;
+  private applyServerStats(stats: MyStats): void {
+    this.totalParticipants = stats.totalParticipants;
+    this.totalCases = stats.totalCases;
+    this.openCases = stats.openCases;
+    this.closedCases = stats.closedCases;
+    this.pendingFollowUps = stats.pendingFollowUps;
+    this.recentCases = stats.recentCases;
 
-    this.recentCases = [...cases]
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 5);
+    const year = new Date().getFullYear();
+    this.casesByMonth = {};
+    this.closedCasesByMonth = {};
+    for (let month = 1; month <= 12; month++) {
+      const key = `${year}-${String(month).padStart(2, '0')}`;
+      this.casesByMonth[key] = 0;
+      this.closedCasesByMonth[key] = 0;
+    }
+    for (const row of stats.byMonth) {
+      if (!(row.month in this.casesByMonth)) continue;
+      this.casesByMonth[row.month] = row.created;
+      this.closedCasesByMonth[row.month] = row.closed;
+    }
 
-    this.openCases = cases.filter((c) => {
-      const s = (c.status || '').toLowerCase().replace(/[-\s]/g, '_');
-      return s === 'in_progress' || s === 'active' || s === 'open';
-    }).length;
-
-    this.closedCases = cases.filter((c) => {
-      const s = (c.status || '').toLowerCase().replace(/[-\s]/g, '_');
-      return s === 'closed';
-    }).length;
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    this.pendingFollowUps = cases.filter((c: any) => {
-      const status = (c.status || '').toLowerCase().replace(/[-\s]/g, '_');
-      if (status === 'closed') return false;
-      const plans: any[] = c.followUpPlans ?? c.followUpPlan ?? [];
-      return plans.some((p: any) => {
-        if (!p?.appointmentDate) return false;
-        const apptDate = new Date(p.appointmentDate);
-        apptDate.setHours(0, 0, 0, 0);
-        return apptDate <= today;
-      });
-    }).length;
-
-    this.processCasesByMonth(cases);
     this._updateStatisticsCards();
   }
 
-  /**
-   * Filter dashboard data by the selected month/year in the datepicker
-   */
+  /** Limita las cifras a lo creado en el mes elegido en el calendario */
   applyDateFilter(): void {
     if (!this.date) return;
-    const filteredCases = this.allCases.filter((c) => {
-      const d = new Date(c.createdAt);
-      return d.getFullYear() === this.date.year && d.getMonth() + 1 === this.date.month;
-    });
-    const filteredParticipants = this.allParticipants.filter((p) => {
-      const d = new Date(p.createdAt);
-      return d.getFullYear() === this.date.year && d.getMonth() + 1 === this.date.month;
-    });
     this.isFiltered = true;
-    this.applyStats(filteredCases, filteredParticipants);
+    this.loadDashboardData({ year: this.date.year, month: this.date.month });
   }
 
-  /**
-   * Reset date filter back to all data
-   */
+  /** Quita el filtro de mes */
   resetDateFilter(): void {
     this.date = this.calendar.getToday();
     this.isFiltered = false;
-    this.applyStats(this.allCases, this.allParticipants);
+    this.loadDashboardData();
+  }
+
+  loadMyDay(): void {
+    this.myDayLoading = true;
+    this.myDayError = false;
+    this.myWork
+      .day()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (day) => {
+          this.myDay = day;
+          this.myDayLoading = false;
+        },
+        error: () => {
+          this.myDay = null;
+          this.myDayLoading = false;
+          this.myDayError = true;
+        },
+      });
+  }
+
+  /** 'overdue' | 'today' | 'upcoming' según la fecha local de la cita */
+  appointmentLevel(appointment: MyAppointment): 'overdue' | 'today' | 'upcoming' {
+    if (appointment.overdue) return 'overdue';
+    return appointment.date === this.myDay?.today ? 'today' : 'upcoming';
+  }
+
+  /** Fecha YYYY-MM-DD como fecha local (evita el desfase de un día por zona horaria) */
+  asLocalDate(day: string): Date {
+    const [y, m, d] = day.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  get myDayIsEmpty(): boolean {
+    const day = this.myDay;
+    return !!day && day.appointments.length === 0 && day.inactiveCases.length === 0 && day.pendingTransferReports === 0;
+  }
+
+  /** Nota de progreso rápida desde "Mi día" */
+  openQuickNote(item: { caseId: number; caseNumber: string | null; participant: { name: string } }): void {
+    const ref = this.modalService.open(QuickNoteModalComponent, { size: 'lg', backdrop: 'static' });
+    ref.componentInstance.caseId = item.caseId;
+    ref.componentInstance.caseLabel = `${item.caseNumber || '#' + item.caseId} · ${item.participant.name}`;
+    ref.result.then(
+      (saved) => {
+        if (saved) this.loadMyDay();
+      },
+      () => undefined,
+    );
   }
 
   /**
@@ -282,41 +276,6 @@ export class DashboardOneComponent implements OnInit, OnDestroy {
 
     // Update cases-by-status donut chart
     this.updateCasesByStatusChart();
-  }
-
-  /**
-   * Process cases by month for chart visualization
-   */
-  processCasesByMonth(cases: any[]): void {
-    // Get current year
-    const currentYear = new Date().getFullYear();
-
-    // Initialize months (last 12 months)
-    const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
-
-    // Reset counters
-    this.casesByMonth = {};
-    this.closedCasesByMonth = {};
-
-    months.forEach((month) => {
-      const key = `${currentYear}-${month}`;
-      this.casesByMonth[key] = 0;
-      this.closedCasesByMonth[key] = 0;
-    });
-
-    // Count cases by month
-    cases.forEach((caseItem) => {
-      const createdDate = new Date(caseItem.createdAt);
-      const monthKey = `${createdDate.getFullYear()}-${String(createdDate.getMonth() + 1).padStart(2, '0')}`;
-
-      if (createdDate.getFullYear() === currentYear) {
-        this.casesByMonth[monthKey] = (this.casesByMonth[monthKey] || 0) + 1;
-
-        if (caseItem.status === 'closed') {
-          this.closedCasesByMonth[monthKey] = (this.closedCasesByMonth[monthKey] || 0) + 1;
-        }
-      }
-    });
   }
 
   /**

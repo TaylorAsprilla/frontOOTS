@@ -2,9 +2,9 @@ import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
-import { NgbPaginationModule, NgbDropdownModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbPaginationModule, NgbDropdownModule, NgbTooltipModule, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject, takeUntil, debounceTime, distinctUntilChanged, finalize } from 'rxjs';
+import { EMPTY, Subject, expand, reduce, takeUntil, debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 
 import { CaseService } from '../../../core/services/case.service';
 import { CasePdfService } from '../../../core/services/case-pdf.service';
@@ -12,7 +12,10 @@ import { TokenStorageService } from '../../../core/services/token-storage.servic
 import { NotificationService } from '../../../core/services/notification.service';
 import { PageTitleComponent } from '../../../shared/page-title/page-title.component';
 import { BreadcrumbItem } from '../../../shared/page-title/page-title.model';
-import { CasesByUserResponse, CaseStatus, CaseType } from '../../../core/interfaces/case.interface';
+import { CaseStatus, CaseType } from '../../../core/interfaces/case.interface';
+import { MyWorkService } from '../../../core/services/my-work.service';
+import { downloadCsv, toCsv } from '../../../core/utils/csv-export';
+import { QuickNoteModalComponent } from '../../../shared/components/quick-note-modal/quick-note-modal.component';
 import { LocalizedDatePipe } from '../../../core/pipes/localized-date.pipe';
 import { RoleService } from '../../../core/services/role.service';
 import { CountryService } from '../../../core/services/country.service';
@@ -45,15 +48,26 @@ export class CaseListComponent implements OnInit, OnDestroy {
     // ADMIN, COORDINADOR y TRABAJO_SOCIAL pueden crear
     return this.roleService.hasAnyRole('ADMIN', 'COORDINADOR', 'TRABAJO_SOCIAL');
   }
-  canManageCase(caseItem: { createdById?: number | null }): boolean {
-    return !this.roleService.isAdminCountry() ||
-      caseItem.createdById === this.tokenStorageService.getUser()?.id;
+  /** Responsable actual: el asignado por transferencia o, si no hay, quien creó el caso */
+  private isResponsible(caseItem: { assignedToId?: number | null; createdById?: number | null }): boolean {
+    return (caseItem.assignedToId ?? caseItem.createdById) === this.tokenStorageService.getUser()?.id;
   }
 
-  canEditCase(caseItem: { status: string; createdById?: number | null }): boolean {
+  canManageCase(caseItem: { assignedToId?: number | null; createdById?: number | null }): boolean {
+    return !this.roleService.isAdminCountry() || this.isResponsible(caseItem);
+  }
+
+  /** Nota rápida: el responsable del caso (o ADMIN_COUNTRY en su país), con el caso abierto */
+  canAddNote(caseItem: { status: string; assignedToId?: number | null; createdById?: number | null }): boolean {
+    return caseItem.status !== 'closed' && (this.roleService.isAdminCountry() || this.isResponsible(caseItem));
+  }
+
+  canEditCase(caseItem: { status: string; assignedToId?: number | null; createdById?: number | null }): boolean {
     return caseItem.status !== 'closed' && this.canManageCase(caseItem);
   }
   private readonly caseService = inject(CaseService);
+  private readonly myWork = inject(MyWorkService);
+  private readonly modalService = inject(NgbModal);
   private readonly casePdfService = inject(CasePdfService);
   private readonly tokenStorageService = inject(TokenStorageService);
   private readonly notificationService = inject(NotificationService);
@@ -65,8 +79,9 @@ export class CaseListComponent implements OnInit, OnDestroy {
   // Data and state
   cases: any[] = [];
   filteredCases: any[] = [];
-  private allCasesFromApi: any[] = [];
   isLoading = false;
+  hasError = false;
+  isExporting = false;
   readonly downloadingPdf = new Set<number>();
 
   // Pagination
@@ -121,87 +136,112 @@ export class CaseListComponent implements OnInit, OnDestroy {
       ?.valueChanges.pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destroy$))
       .subscribe(() => {
         this.currentPage = 1;
-        this.applyFiltersAndPagination();
+        this.loadCases();
       });
   }
 
+  /** Filtros actuales; el backend decide el alcance (mis casos o, para ADMIN_COUNTRY, su país) */
+  private query(page: number, limit: number) {
+    return {
+      page,
+      limit,
+      search: (this.searchForm.get('searchTerm')?.value ?? '').trim(),
+      status: this.statusFilter === 'all' ? ('' as const) : this.statusFilter,
+      sort: this.sortColumn ?? ('' as const),
+      order: this.sortColumn ? (this.sortDirection === 'asc' ? ('ASC' as const) : ('DESC' as const)) : undefined,
+    };
+  }
+
+  /** Carga solo la página visible: la búsqueda, el estado y el orden se resuelven en el servidor */
   loadCases(): void {
     this.isLoading = true;
+    this.hasError = false;
     this.expandedCaseId = null;
 
-    const user = this.tokenStorageService.getUser();
-    if (!user?.id) {
-      this.isLoading = false;
-      this.notificationService.showError('No se pudo identificar al usuario en sesión');
-      return;
-    }
-
-    const isAdminCountry = this.roleService.isAdminCountry();
-    const countryId = 'country' in user ? user.country?.id : undefined;
-    if (isAdminCountry && !countryId) {
-      this.isLoading = false;
-      this.notificationService.showError('No se pudo obtener el país asignado al usuario');
-      return;
-    }
-
-    const request: Observable<Pick<CasesByUserResponse, 'cases' | 'total'>> = isAdminCountry && countryId
-      ? this.caseService.getCasesByCountry(countryId)
-      : this.caseService.getCasesByUserId(user.id);
-
-    request.pipe(takeUntil(this.destroy$))
+    this.myWork
+      .cases(this.query(this.currentPage, this.pageSize))
+      .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          this.allCasesFromApi = response.cases;
+          this.cases = response.cases;
+          this.filteredCases = response.cases;
+          this.totalItems = response.total;
           this.isLoading = false;
-          this.applyFiltersAndPagination();
+          // Si la página quedó vacía (p. ej. tras eliminar el último caso), retrocede
+          if (response.cases.length === 0 && this.currentPage > 1) {
+            this.currentPage = Math.max(1, response.totalPages);
+            this.loadCases();
+          }
         },
         error: () => {
+          this.cases = [];
+          this.filteredCases = [];
+          this.totalItems = 0;
           this.isLoading = false;
+          this.hasError = true;
         },
       });
-  }
-
-  private applyFiltersAndPagination(): void {
-    let filtered = [...this.allCasesFromApi];
-
-    const searchTerm = (this.searchForm.get('searchTerm')?.value ?? '').toLowerCase().trim();
-    if (searchTerm) {
-      filtered = filtered.filter(
-        (c) =>
-          c.id.toString().includes(searchTerm.replace(/^#/, '')) ||
-          c.participant?.fullName?.toLowerCase().includes(searchTerm) ||
-          c.caseNumber?.toLowerCase().includes(searchTerm) ||
-          this.getProfessionalFullName(c.createdBy).toLowerCase().includes(searchTerm) ||
-          c.participant?.documentNumber?.toLowerCase().includes(searchTerm) ||
-          c.consultationReason?.toLowerCase().includes(searchTerm),
-      );
-    }
-
-    if (this.statusFilter !== 'all') {
-      filtered = filtered.filter((c) => c.status === this.statusFilter);
-    }
-
-    this.totalItems = filtered.length;
-
-    if (this.sortColumn) {
-      this.applySortingOn(filtered);
-    }
-
-    const start = (this.currentPage - 1) * this.pageSize;
-    this.filteredCases = filtered.slice(start, start + this.pageSize);
-    this.cases = this.filteredCases;
   }
 
   onStatusFilterChange(status: CaseStatus | 'all'): void {
     this.statusFilter = status;
     this.currentPage = 1;
-    this.applyFiltersAndPagination();
+    this.loadCases();
   }
 
   onPageChange(page: number): void {
     this.currentPage = page;
-    this.expandedCaseId = null;
-    this.applyFiltersAndPagination();
+    this.loadCases();
+  }
+
+  /** Registro rápido de una nota de progreso sin abrir el formulario del caso */
+  openQuickNote(caseItem: any): void {
+    const ref = this.modalService.open(QuickNoteModalComponent, { size: 'lg', backdrop: 'static' });
+    ref.componentInstance.caseId = caseItem.id;
+    ref.componentInstance.caseLabel = `${caseItem.caseNumber || '#' + caseItem.id} · ${this.getParticipantName(caseItem)}`;
+    ref.result.then(
+      (saved) => {
+        if (saved) this.loadCases();
+      },
+      () => undefined,
+    );
+  }
+
+  /** Exporta a CSV (Excel) todos los casos que cumplen los filtros actuales, no solo la página visible */
+  exportCsv(): void {
+    if (this.isExporting) return;
+    this.isExporting = true;
+    const PAGE = 100;
+    const MAX_PAGES = 50;
+    this.myWork
+      .cases(this.query(1, PAGE))
+      .pipe(
+        expand((res) => (res.page < res.totalPages && res.page < MAX_PAGES ? this.myWork.cases(this.query(res.page + 1, PAGE)) : EMPTY)),
+        reduce((all, res) => all.concat(res.cases), [] as any[]),
+        takeUntil(this.destroy$),
+        finalize(() => (this.isExporting = false)),
+      )
+      .subscribe({
+        next: (rows) => {
+          const t = (key: string) => this.translocoService.translate(key);
+          const day = (value?: string) => (value ? String(value).slice(0, 10) : '');
+          const csv = toCsv(rows, [
+            { header: t('cases.export.case'), value: (c) => c.caseNumber || c.id },
+            { header: t('cases.export.participant'), value: (c) => c.participant?.fullName },
+            { header: t('cases.export.document'), value: (c) => c.participant?.documentNumber },
+            { header: t('cases.export.status'), value: (c) => t(this.getStatusLabel(c.status)) },
+            { header: t('cases.export.type'), value: (c) => t(this.getCaseTypeLabel(c)) },
+            { header: t('cases.export.createdAt'), value: (c) => day(c.createdAt) },
+            { header: t('cases.export.closedAt'), value: (c) => day(c.closedAt) },
+            { header: t('cases.export.notes'), value: (c) => this.getProgressNotesCount(c) },
+            { header: t('cases.export.city'), value: (c) => this.getLocation(c) },
+            { header: t('cases.export.country'), value: (c) => this.getCountryName(c) },
+            { header: t('cases.export.reason'), value: (c) => c.consultationReason },
+          ]);
+          downloadCsv(`casos-${new Date().toISOString().slice(0, 10)}.csv`, csv);
+        },
+        error: () => this.notificationService.showError(this.translocoService.translate('cases.export.error')),
+      });
   }
 
   downloadPdf(caseItem: any): void {
@@ -361,50 +401,8 @@ export class CaseListComponent implements OnInit, OnDestroy {
       this.sortDirection = 'asc';
     }
 
-    this.applyFiltersAndPagination();
-  }
-
-  /**
-   * Apply sorting to a given array in-place
-   */
-  private applySortingOn(list: any[]): void {
-    if (!this.sortColumn) {
-      return;
-    }
-
-    list.sort((a, b) => {
-      let valueA: any;
-      let valueB: any;
-
-      switch (this.sortColumn) {
-        case 'id':
-          valueA = a.id || 0;
-          valueB = b.id || 0;
-          break;
-        case 'participantName':
-          valueA = (a.participant?.fullName || '').toLowerCase();
-          valueB = (b.participant?.fullName || '').toLowerCase();
-          break;
-        case 'status':
-          valueA = a.status || '';
-          valueB = b.status || '';
-          break;
-        case 'createdAt':
-          valueA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-          valueB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-          break;
-        default:
-          return 0;
-      }
-
-      if (valueA < valueB) {
-        return this.sortDirection === 'asc' ? -1 : 1;
-      }
-      if (valueA > valueB) {
-        return this.sortDirection === 'asc' ? 1 : -1;
-      }
-      return 0;
-    });
+    this.currentPage = 1;
+    this.loadCases();
   }
 
   /**

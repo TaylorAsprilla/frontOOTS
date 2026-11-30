@@ -22,6 +22,17 @@
           <!-- Main Form -->
           @if (participantForm) {
             <div>
+              @if (draftRestoredAt) {
+                <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2" data-testid="draft-banner">
+                  <span>
+                    <i class="mdi mdi-content-save-outline me-1"></i>{{ 'participants.draft.restored' | transloco }}
+                    {{ draftRestoredAt | localizedDate: 'short' }}
+                  </span>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="discardDraft()">
+                    {{ 'participants.draft.discard' | transloco }}
+                  </button>
+                </div>
+              }
               <form [formGroup]="participantForm" (ngSubmit)="onSubmit()" novalidate>
                 <div id="progressWizard">
                   <ul
