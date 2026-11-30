@@ -2,7 +2,7 @@ import { Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { Subject, takeUntil } from 'rxjs';
 
 import { ProgressNoteDto } from '../../../core/interfaces/case.interface';
@@ -117,6 +117,7 @@ export class QuickNoteModalComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly myWork = inject(MyWorkService);
   private readonly notifications = inject(NotificationService);
+  private readonly transloco = inject(TranslocoService);
   private readonly approachTypeService = inject(ApproachTypeService);
   private readonly processTypeService = inject(ProcessTypeService);
   private readonly destroy$ = new Subject<void>();
@@ -203,12 +204,12 @@ export class QuickNoteModalComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
-          this.notifications.showSuccess('La nota de progreso se guardó correctamente');
+          this.notifications.showSuccess(this.transloco.translate('quickNote.saved'));
           this.modal.close(true);
         },
         error: (error) => {
           this.saving = false;
-          this.notifications.showError(error?.error?.message || 'No se pudo guardar la nota de progreso');
+          this.notifications.showError(error?.error?.message || this.transloco.translate('quickNote.error'));
         },
       });
   }

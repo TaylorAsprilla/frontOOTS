@@ -1,5 +1,6 @@
 {
   "app": {
+    "retry": "Reintentar",
     "title": "OOTS Puerto Rico",
     "welcome": "Bienvenido a OOTS Colombia",
     "language": "Idioma",
@@ -95,6 +96,9 @@
     "bulkActions": "Acciones en Lote"
   },
   "user": {
+    "saveChanges": "Guardar cambios",
+    "saving": "Guardando…",
+    "editingUser": "Editando",
     "create": "Crear Usuario",
     "edit": "Editar Usuario",
     "delete": "Eliminar Usuario",
@@ -509,6 +513,12 @@
     }
   },
   "dashboard": {
+    "filter": {
+      "apply": "Filtrar",
+      "applyTitle": "Aplicar filtro por mes",
+      "clear": "Limpiar",
+      "clearTitle": "Limpiar filtro"
+    },
     "home": "Inicio",
     "loading": "Cargando estadísticas...",
     "salesReport": "Reporte de Ventas",
@@ -1149,6 +1159,7 @@
     }
   },
   "cases": {
+    "reviewFile": "Revisar expediente",
     "loadError": "No se pudieron cargar los casos.",
     "export": {
       "button": "Exportar a Excel",
@@ -1633,6 +1644,8 @@
     "comingSoonMessage": "La vista administrativa de todos los casos estará disponible muy pronto."
   },
   "quickNote": {
+    "saved": "La nota de progreso se guardó correctamente",
+    "error": "No se pudo guardar la nota de progreso",
     "title": "Nueva nota de progreso",
     "date": "Fecha",
     "startTime": "Hora de inicio",
@@ -1668,10 +1681,80 @@
       "upcoming": "Próxima"
     }
   },
+  "appointment": {
+    "title": "Agendar cita",
+    "titleEdit": "Cambiar cita",
+    "case": "Caso",
+    "openCase": "Abrir caso",
+    "searchPlaceholder": "Buscar por participante, documento o caso",
+    "searching": "Buscando casos…",
+    "noCases": "No hay casos abiertos que coincidan.",
+    "pickCase": "Elige el caso de la cita.",
+    "date": "Fecha",
+    "time": "Hora (opcional)",
+    "hint": "La cita queda en el plan de seguimiento del caso y aparece en la agenda y en Mi día.",
+    "save": "Guardar cita",
+    "remove": "Quitar cita",
+    "cancel": "Cancelar",
+    "saved": "La cita se guardó correctamente",
+    "removed": "La cita se quitó",
+    "error": "No se pudo guardar la cita"
+  },
   "agenda": {
+    "upcomingTitle": "Próximas citas",
+    "empty": "No tienes citas agendadas.",
+    "emptyHint": "Agenda la próxima cita de un caso para verla aquí y recibir el recordatorio.",
     "title": "Agenda",
     "description": "Citas de seguimiento de tus casos abiertos. Elige una cita para abrir el caso.",
     "error": "No se pudieron cargar las citas."
+  },
+  "transfers": {
+    "file": "Expediente",
+    "pdfError": "No fue posible descargar el informe en PDF",
+    "approvals": {
+      "title": "Aprobación de transferencias",
+      "description": "Informes de transferencia pendientes. El caso cambia de profesional solo al aprobar; no puede aprobar quien elaboró el informe.",
+      "empty": "No hay informes pendientes de aprobación.",
+      "reportBy": "informe elaborado por",
+      "note": "Observación (obligatoria al rechazar)",
+      "reject": "Rechazar",
+      "approve": "Aprobar y reasignar",
+      "rejectNoteRequired": "Indique el motivo del rechazo en la observación"
+    },
+    "reports": {
+      "title": "Informes de transferencia por elaborar",
+      "description": "Casos que usted tiene asignados y que se van a transferir. Complete el informe: pasará a supervisión para su aprobación y, al aprobarse, el caso quedará asignado al nuevo profesional.",
+      "empty": "No tiene informes de transferencia por elaborar.",
+      "requestedBy": "solicitado por",
+      "send": "Enviar informe a supervisión",
+      "complete": "Complete: {{field}}"
+    },
+    "fields": {
+      "reason": "Motivo de la transferencia",
+      "workSummary": "Resumen de la labor realizada",
+      "workSummaryPlaceholder": "Describa la labor realizada con el participante...",
+      "assessment": "Ponderación",
+      "assessmentPlaceholder": "Ponderación del caso...",
+      "achievements": "Logros",
+      "achievementsPlaceholder": "Logros alcanzados...",
+      "recommendations": "Recomendaciones",
+      "recommendationsPlaceholder": "Recomendaciones para el nuevo profesional..."
+    },
+    "modal": {
+      "title": "Transferir caso",
+      "viewCase": "Ver caso completo",
+      "professional": "Profesional destino",
+      "loading": "Cargando...",
+      "selectProfessional": "Seleccione un profesional",
+      "reasonPlaceholder": "Explique el motivo de la transferencia...",
+      "steps": "Pasos: (1) se solicita la transferencia; (2) el profesional que tiene el caso actualmente elabora el informe de transferencia; (3) un supervisor aprueba; (4) al aprobarse, el caso queda asignado al nuevo profesional.",
+      "request": "Solicitar transferencia",
+      "noHistory": "Este caso no tiene transferencias registradas.",
+      "from": "De",
+      "to": "Para",
+      "selectWarning": "Seleccione el profesional al que se transferirá el caso",
+      "reasonWarning": "Complete el motivo de la transferencia"
+    }
   },
   "transferHistory": {
     "title": "Historial de Transferencias",

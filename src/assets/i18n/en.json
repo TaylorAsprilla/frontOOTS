@@ -1,5 +1,6 @@
 {
   "app": {
+    "retry": "Retry",
     "title": "OOTS USA",
     "welcome": "Welcome to OOTS Colombia",
     "language": "Language",
@@ -95,6 +96,8 @@
     "bulkActions": "Bulk Actions"
   },
   "user": {
+    "saveChanges": "Save changes",
+    "saving": "Saving…",
     "create": "Create User",
     "edit": "Edit User",
     "delete": "Delete User",
@@ -510,6 +513,12 @@
     }
   },
   "dashboard": {
+    "filter": {
+      "apply": "Filter",
+      "applyTitle": "Apply month filter",
+      "clear": "Clear",
+      "clearTitle": "Clear filter"
+    },
     "home": "Home",
     "loading": "Loading statistics...",
     "salesReport": "Sales Report",
@@ -1150,6 +1159,7 @@
     }
   },
   "cases": {
+    "reviewFile": "Review case file",
     "loadError": "The cases could not be loaded.",
     "export": {
       "button": "Export to Excel",
@@ -1634,6 +1644,8 @@
     "comingSoonMessage": "The administrative view of all cases will be available soon."
   },
   "quickNote": {
+    "saved": "The progress note was saved",
+    "error": "The progress note could not be saved",
     "title": "New progress note",
     "date": "Date",
     "startTime": "Start time",
@@ -1669,10 +1681,80 @@
       "upcoming": "Upcoming"
     }
   },
+  "appointment": {
+    "title": "Schedule appointment",
+    "titleEdit": "Change appointment",
+    "case": "Case",
+    "openCase": "Open case",
+    "searchPlaceholder": "Search by participant, document or case",
+    "searching": "Searching cases…",
+    "noCases": "No open cases match.",
+    "pickCase": "Choose the case for the appointment.",
+    "date": "Date",
+    "time": "Time (optional)",
+    "hint": "The appointment is saved in the case follow-up plan and shows in the agenda and in My day.",
+    "save": "Save appointment",
+    "remove": "Remove appointment",
+    "cancel": "Cancel",
+    "saved": "The appointment was saved",
+    "removed": "The appointment was removed",
+    "error": "The appointment could not be saved"
+  },
   "agenda": {
+    "upcomingTitle": "Upcoming appointments",
+    "empty": "You have no scheduled appointments.",
+    "emptyHint": "Schedule the next appointment of a case to see it here and get the reminder.",
     "title": "Agenda",
     "description": "Follow-up appointments of your open cases. Pick an appointment to open the case.",
     "error": "The appointments could not be loaded."
+  },
+  "transfers": {
+    "file": "Case file",
+    "pdfError": "The PDF report could not be downloaded",
+    "approvals": {
+      "title": "Transfer approvals",
+      "description": "Pending transfer reports. The case changes professional only when approved; whoever wrote the report cannot approve it.",
+      "empty": "There are no reports pending approval.",
+      "reportBy": "report written by",
+      "note": "Note (required when rejecting)",
+      "reject": "Reject",
+      "approve": "Approve and reassign",
+      "rejectNoteRequired": "State the reason for the rejection in the note"
+    },
+    "reports": {
+      "title": "Transfer reports to write",
+      "description": "Cases assigned to you that are going to be transferred. Complete the report: it goes to supervision for approval and, once approved, the case is assigned to the new professional.",
+      "empty": "You have no transfer reports to write.",
+      "requestedBy": "requested by",
+      "send": "Send report to supervision",
+      "complete": "Complete: {{field}}"
+    },
+    "fields": {
+      "reason": "Reason for the transfer",
+      "workSummary": "Summary of the work carried out",
+      "workSummaryPlaceholder": "Describe the work carried out with the participant...",
+      "assessment": "Assessment",
+      "assessmentPlaceholder": "Assessment of the case...",
+      "achievements": "Achievements",
+      "achievementsPlaceholder": "Achievements reached...",
+      "recommendations": "Recommendations",
+      "recommendationsPlaceholder": "Recommendations for the new professional..."
+    },
+    "modal": {
+      "title": "Transfer case",
+      "viewCase": "View full case",
+      "professional": "Receiving professional",
+      "loading": "Loading...",
+      "selectProfessional": "Select a professional",
+      "reasonPlaceholder": "Explain the reason for the transfer...",
+      "steps": "Steps: (1) the transfer is requested; (2) the professional who currently has the case writes the transfer report; (3) a supervisor approves; (4) once approved, the case is assigned to the new professional.",
+      "request": "Request transfer",
+      "noHistory": "This case has no recorded transfers.",
+      "from": "From",
+      "to": "To",
+      "selectWarning": "Select the professional the case will be transferred to",
+      "reasonWarning": "Complete the reason for the transfer"
+    }
   },
   "transferHistory": {
     "title": "Transfer History",

@@ -101,6 +101,13 @@ export class MyWorkService {
     return this.http.post<ApiEnvelope<unknown>>(`${environment.apiUrl}/cases/${caseId}/progress-notes`, note).pipe(map((r) => r.data));
   }
 
+  /** Agenda, cambia o quita (fecha null) la próxima cita de seguimiento de un caso */
+  setAppointment(caseId: number, date: string | null, time: string | null): Observable<unknown> {
+    return this.http
+      .put<ApiEnvelope<unknown>>(`${environment.apiUrl}/cases/${caseId}/appointment`, { appointmentDate: date, appointmentTime: time })
+      .pipe(map((r) => r.data));
+  }
+
   private params(query: object): HttpParams {
     let params = new HttpParams();
     for (const [key, value] of Object.entries(query)) {

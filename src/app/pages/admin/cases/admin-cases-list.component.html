@@ -193,7 +193,7 @@
                           <a
                             [routerLink]="['/cases/detail', caseItem.id]"
                             class="btn btn-sm btn-light btn-icon"
-                            ngbTooltip="Ver caso completo"
+                            [ngbTooltip]="'transfers.modal.viewCase' | transloco"
                             placement="top"
                           >
                             <i class="mdi mdi-eye text-info"></i>
@@ -202,7 +202,7 @@
                             <button
                               type="button"
                               class="btn btn-sm btn-light btn-icon"
-                              ngbTooltip="Transferir caso"
+                              [ngbTooltip]="'transfers.modal.title' | transloco"
                               placement="top"
                               (click)="openTransferModal(caseItem, $event)"
                             >
@@ -377,7 +377,7 @@
 <ng-template #transferModal let-modal>
   <div class="modal-header">
     <h5 class="modal-title">
-      <i class="mdi mdi-account-switch text-warning me-2"></i>Transferir Caso
+      <i class="mdi mdi-account-switch text-warning me-2"></i>{{ 'transfers.modal.title' | transloco }}
       @if (transferTargetCase) {
         <span class="text-muted fs-6"> — {{ transferTargetCase.caseNumber || 'ID: ' + transferTargetCase.id }}</span>
       }
@@ -386,7 +386,7 @@
   </div>
   <div class="modal-body">
     <div class="mb-3">
-      <label class="form-label fw-semibold" for="transferProfessional">Profesional destino</label>
+      <label class="form-label fw-semibold" for="transferProfessional">{{ 'transfers.modal.professional' | transloco }}</label>
       <select
         id="transferProfessional"
         class="form-select"
@@ -394,7 +394,7 @@
         [ngModelOptions]="{ standalone: true }"
       >
         <option [ngValue]="null" disabled>
-          {{ isLoadingProfessionals ? 'Cargando...' : 'Seleccione un profesional' }}
+          {{ (isLoadingProfessionals ? 'transfers.modal.loading' : 'transfers.modal.selectProfessional') | transloco }}
         </option>
         @for (professional of professionals; track professional.id) {
           <option [ngValue]="professional.id">
@@ -404,19 +404,18 @@
       </select>
     </div>
     <div class="mb-3">
-      <label class="form-label fw-semibold" for="transferReason">Motivo de la transferencia <span class="text-danger">*</span></label>
+      <label class="form-label fw-semibold" for="transferReason">{{ 'transfers.fields.reason' | transloco }} <span class="text-danger">*</span></label>
       <textarea
         id="transferReason"
         class="form-control"
         rows="3"
         [(ngModel)]="transferReason"
         [ngModelOptions]="{ standalone: true }"
-        placeholder="Explique el motivo de la transferencia..."
+        [placeholder]="'transfers.modal.reasonPlaceholder' | transloco"
       ></textarea>
     </div>
     <p class="text-muted small">
-      Pasos: (1) se solicita la transferencia; (2) el profesional que tiene el caso actualmente elabora el informe de transferencia;
-      (3) un supervisor aprueba; (4) al aprobarse, el caso queda asignado al nuevo profesional.
+      {{ 'transfers.modal.steps' | transloco }}
     </p>
     <div class="text-end mb-4">
       <button type="button" class="btn btn-warning" [disabled]="isTransferring" (click)="confirmTransfer()">
@@ -425,30 +424,30 @@
         } @else {
           <i class="mdi mdi-send me-1"></i>
         }
-        Solicitar transferencia
+        {{ 'transfers.modal.request' | transloco }}
       </button>
     </div>
 
     <hr />
 
-    <h6 class="mb-3"><i class="mdi mdi-history me-1"></i>Historial de Transferencias</h6>
+    <h6 class="mb-3"><i class="mdi mdi-history me-1"></i>{{ 'transferHistory.title' | transloco }}</h6>
     @if (isLoadingTransferHistory) {
       <div class="text-center py-3">
         <span class="spinner-border spinner-border-sm"></span>
       </div>
     } @else if (transferHistory.length === 0) {
-      <p class="text-muted small mb-0">Este caso no tiene transferencias registradas.</p>
+      <p class="text-muted small mb-0">{{ 'transfers.modal.noHistory' | transloco }}</p>
     } @else {
       <div class="table-responsive">
         <table class="table table-sm table-hover mb-0">
           <thead class="table-light">
             <tr>
-              <th>Fecha</th>
-              <th>De</th>
-              <th>Para</th>
-              <th>Motivo</th>
-              <th>Solicitado por</th>
-              <th>Estado</th>
+              <th>{{ 'transferHistory.columns.date' | transloco }}</th>
+              <th>{{ 'transfers.modal.from' | transloco }}</th>
+              <th>{{ 'transfers.modal.to' | transloco }}</th>
+              <th>{{ 'transferHistory.columns.reason' | transloco }}</th>
+              <th>{{ 'transferHistory.columns.requestedBy' | transloco }}</th>
+              <th>{{ 'transferHistory.filters.status' | transloco }}</th>
               <th></th>
             </tr>
           </thead>
@@ -461,7 +460,7 @@
                 <td>{{ entry.reason }}</td>
                 <td>{{ getPersonName(entry.transferredBy) }}</td>
                 <td>
-                  <span [class]="getTransferStatusClass(entry.status)">{{ getTransferStatusLabel(entry.status) }}</span>
+                  <span [class]="getTransferStatusClass(entry.status)">{{ getTransferStatusLabel(entry.status) | transloco }}</span>
                   @if (entry.reviewedBy) {
                     <div class="small text-muted">{{ getPersonName(entry.reviewedBy) }}</div>
                   }
