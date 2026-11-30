@@ -63,6 +63,120 @@
 </div>
 <!-- end row-->
 
+<!-- Mi día: lo que hay que atender hoy -->
+<div class="row">
+  <div class="col-12">
+    <div class="card" data-testid="my-day">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="header-title mb-0"><i class="mdi mdi-calendar-check-outline me-1"></i>{{ 'myDay.title' | transloco }}</h4>
+          <a [routerLink]="['/cases/agenda']" class="btn btn-sm btn-outline-primary">
+            <i class="mdi mdi-calendar-month-outline me-1"></i>{{ 'myDay.openAgenda' | transloco }}
+          </a>
+        </div>
+
+        @if (myDayLoading) {
+          <div class="text-center py-3"><span class="spinner-border spinner-border-sm"></span></div>
+        } @else if (myDayError) {
+          <div class="d-flex justify-content-between align-items-center text-muted" data-testid="my-day-error">
+            {{ 'myDay.error' | transloco }}
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadMyDay()">{{ 'myDay.retry' | transloco }}</button>
+          </div>
+        } @else if (myDay) {
+          @if (myDayIsEmpty) {
+            <p class="text-muted mb-0" data-testid="my-day-empty">
+              <i class="mdi mdi-check-circle-outline text-success me-1"></i>{{ 'myDay.empty' | transloco }}
+            </p>
+          } @else {
+            <div class="row g-3">
+              <div class="col-lg-6">
+                <h6 class="text-uppercase text-muted">{{ 'myDay.appointments' | transloco: { days: myDay.upcomingDays } }}</h6>
+                @if (myDay.appointments.length === 0) {
+                  <p class="text-muted small mb-0">{{ 'myDay.noAppointments' | transloco }}</p>
+                } @else {
+                  <ul class="list-group list-group-flush">
+                    @for (item of myDay.appointments; track item.id) {
+                      <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2" data-testid="my-day-appointment">
+                        <div>
+                          <span
+                            class="badge me-1"
+                            [ngClass]="{
+                              'bg-danger': appointmentLevel(item) === 'overdue',
+                              'bg-warning text-dark': appointmentLevel(item) === 'today',
+                              'bg-info': appointmentLevel(item) === 'upcoming'
+                            }"
+                          >
+                            {{ 'myDay.level.' + appointmentLevel(item) | transloco }}
+                          </span>
+                          <strong>{{ item.participant.name }}</strong>
+                          <div class="small text-muted">
+                            {{ asLocalDate(item.date) | localizedDate }}
+                            @if (item.time) {
+                              · {{ item.time }}
+                            }
+                            · {{ item.caseNumber || '#' + item.caseId }}
+                          </div>
+                        </div>
+                        <div class="text-nowrap">
+                          <button type="button" class="btn btn-xs btn-light" (click)="openQuickNote(item)" [title]="'quickNote.title' | transloco">
+                            <i class="mdi mdi-note-plus-outline text-success"></i>
+                          </button>
+                          <a [routerLink]="['/cases/detail', item.caseId]" class="btn btn-xs btn-light" [title]="'app.view' | transloco">
+                            <i class="mdi mdi-eye text-info"></i>
+                          </a>
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+
+              <div class="col-lg-6">
+                <h6 class="text-uppercase text-muted">{{ 'myDay.inactive' | transloco: { days: myDay.inactiveDays } }}</h6>
+                @if (myDay.inactiveCases.length === 0) {
+                  <p class="text-muted small">{{ 'myDay.noInactive' | transloco }}</p>
+                } @else {
+                  <ul class="list-group list-group-flush mb-2">
+                    @for (item of myDay.inactiveCases; track item.caseId) {
+                      <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2" data-testid="my-day-inactive">
+                        <div>
+                          <strong>{{ item.participant.name }}</strong>
+                          <div class="small text-muted">
+                            {{ item.caseNumber || '#' + item.caseId }} · {{ 'myDay.lastActivity' | transloco }}
+                            {{ item.lastActivity | localizedDate }}
+                          </div>
+                        </div>
+                        <div class="text-nowrap">
+                          <button type="button" class="btn btn-xs btn-light" (click)="openQuickNote(item)" [title]="'quickNote.title' | transloco">
+                            <i class="mdi mdi-note-plus-outline text-success"></i>
+                          </button>
+                          <a [routerLink]="['/cases/detail', item.caseId]" class="btn btn-xs btn-light" [title]="'app.view' | transloco">
+                            <i class="mdi mdi-eye text-info"></i>
+                          </a>
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                  @if (myDay.moreInactiveCases) {
+                    <p class="text-muted small">{{ 'myDay.moreInactive' | transloco }}</p>
+                  }
+                }
+
+                @if (myDay.pendingTransferReports > 0) {
+                  <a [routerLink]="['/cases/transfer-reports']" class="alert alert-warning d-block mb-0" data-testid="my-day-reports">
+                    <i class="mdi mdi-file-document-edit-outline me-1"></i>
+                    {{ 'myDay.transferReports' | transloco: { count: myDay.pendingTransferReports } }}
+                  </a>
+                }
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="row">
   <div class="col-lg-4">
     <div class="card">

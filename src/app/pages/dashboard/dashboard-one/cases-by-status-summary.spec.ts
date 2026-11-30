@@ -4,12 +4,32 @@ import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { DashboardOneComponent } from './dashboard-one.component';
-import { ParticipantService } from '../../../core/services/participant.service';
-import { CaseService } from '../../../core/services/case.service';
-import { AuthenticationService } from '../../../core/services/auth.service';
-import { RoleService } from '../../../core/services/role.service';
-import { NotificationService } from '../../../core/services/notification.service';
-import { of } from 'rxjs';
+import { MyDay, MyStats, MyWorkService } from '../../../core/services/my-work.service';
+import { of, throwError } from 'rxjs';
+
+const stats = (over: Partial<MyStats> = {}): MyStats => ({
+  totalParticipants: 2,
+  totalCases: 2,
+  byStatus: { open: 1, closed: 1 },
+  openCases: 1,
+  closedCases: 1,
+  pendingFollowUps: 1,
+  year: new Date().getFullYear(),
+  byMonth: [{ month: `${new Date().getFullYear()}-03`, created: 2, closed: 1 }],
+  recentCases: [{ id: 41, caseNumber: 'CASE-0041', status: 'open', createdAt: '2026-03-01T00:00:00Z', participant: { fullName: 'Ana Perez' } }],
+  ...over,
+});
+
+const day = (over: Partial<MyDay> = {}): MyDay => ({
+  today: '2026-03-03',
+  upcomingDays: 7,
+  inactiveDays: 30,
+  appointments: [],
+  inactiveCases: [],
+  moreInactiveCases: false,
+  pendingTransferReports: 0,
+  ...over,
+});
 
 describe('Cases by status summary', () => {
   beforeEach(async () => {
@@ -25,29 +45,12 @@ describe('Cases by status summary', () => {
       providers: [
         provideRouter([]),
         {
-          provide: ParticipantService,
+          provide: MyWorkService,
           useValue: {
-            getParticipantsByCountry: jasmine.createSpy().and.returnValue(of({
-              data: { participants: [{ id: 12, registeredById: 7 }, { id: 13, registeredById: 8 }] },
-            })),
-            getParticipantsByUser: jasmine.createSpy().and.returnValue(of({ data: { participants: [] } })),
+            stats: jasmine.createSpy('stats').and.returnValue(of(stats())),
+            day: jasmine.createSpy('day').and.returnValue(of(day())),
           },
         },
-        {
-          provide: CaseService,
-          useValue: {
-            getCasesByCountry: jasmine.createSpy().and.returnValue(of({
-              cases: [{ id: 41, createdById: 7, status: 'open' }, { id: 42, createdById: 8, status: 'closed' }],
-            })),
-            getCasesByUserId: jasmine.createSpy().and.returnValue(of({ cases: [] })),
-          },
-        },
-        {
-          provide: AuthenticationService,
-          useValue: { currentUser: () => ({ id: 99, country: { id: 3 } }) },
-        },
-        { provide: RoleService, useValue: { isAdminCountry: () => false } },
-        { provide: NotificationService, useValue: { showError: jasmine.createSpy() } },
       ],
     }).overrideComponent(DashboardOneComponent, {
       remove: { imports: [NgApexchartsModule] },
@@ -91,43 +94,107 @@ describe('Cases by status summary', () => {
     expect(fixture.nativeElement.textContent).toContain('dashboard.charts.noData');
   });
 
-  it('consolidates country participants and cases across professionals for ADMIN_COUNTRY', () => {
-    spyOn(TestBed.inject(RoleService), 'isAdminCountry').and.returnValue(true);
+  it('takes the figures from the server without sending a user or country id', () => {
     const component = TestBed.createComponent(DashboardOneComponent).componentInstance;
     component.initChart();
     component.loadDashboardData();
-    const participants = TestBed.inject(ParticipantService);
-    const cases = TestBed.inject(CaseService);
-    expect(participants.getParticipantsByCountry).toHaveBeenCalledOnceWith(3);
-    expect(cases.getCasesByCountry).toHaveBeenCalledOnceWith(3);
-    expect(participants.getParticipantsByUser).not.toHaveBeenCalled();
-    expect(cases.getCasesByUserId).not.toHaveBeenCalled();
+    const myWork = TestBed.inject(MyWorkService) as jasmine.SpyObj<MyWorkService>;
+    expect(myWork.stats).toHaveBeenCalledOnceWith({});
     expect(component.totalParticipants).toBe(2);
     expect(component.totalCases).toBe(2);
     expect(component.openCases).toBe(1);
     expect(component.closedCases).toBe(1);
+    expect(component.pendingFollowUps).toBe(1);
+    expect(component.recentCases.map((c) => c.id)).toEqual([41]);
+    const march = `${new Date().getFullYear()}-03`;
+    expect(component.casesByMonth[march]).toBe(2);
+    expect(component.closedCasesByMonth[march]).toBe(1);
+    expect(Object.keys(component.casesByMonth).length).toBe(12);
   });
 
-  it('preserves user-scoped dashboard queries for other roles', () => {
+  it('asks the server for the selected month and for everything again on reset', () => {
+    const component = TestBed.createComponent(DashboardOneComponent).componentInstance;
+    component.initChart();
+    const myWork = TestBed.inject(MyWorkService) as jasmine.SpyObj<MyWorkService>;
+    component.date = { year: 2026, month: 3, day: 15 };
+    component.applyDateFilter();
+    expect(myWork.stats).toHaveBeenCalledWith({ year: 2026, month: 3 });
+    expect(component.isFiltered).toBeTrue();
+    component.resetDateFilter();
+    expect(myWork.stats.calls.mostRecent().args).toEqual([{}]);
+    expect(component.isFiltered).toBeFalse();
+  });
+
+  it('shows zeroed cards instead of failing when the figures cannot be loaded', () => {
+    const myWork = TestBed.inject(MyWorkService) as jasmine.SpyObj<MyWorkService>;
+    myWork.stats.and.returnValue(throwError(() => new Error('boom')));
     const component = TestBed.createComponent(DashboardOneComponent).componentInstance;
     component.initChart();
     component.loadDashboardData();
-    expect(TestBed.inject(ParticipantService).getParticipantsByUser).toHaveBeenCalledOnceWith(99);
-    expect(TestBed.inject(CaseService).getCasesByUserId).toHaveBeenCalledOnceWith(99);
-    expect(TestBed.inject(CaseService).getCasesByCountry).not.toHaveBeenCalled();
+    expect(component.statisticsCardData.length).toBe(4);
+    expect(component.totalCases).toBe(0);
   });
 
-  it('does not fall back to unscoped queries when the administrator has no country', () => {
-    spyOn(TestBed.inject(RoleService), 'isAdminCountry').and.returnValue(true);
-    const auth = TestBed.inject(AuthenticationService);
-    const user = auth.currentUser();
-    if (!user) throw new Error('Expected an authenticated test user');
-    spyOn(auth, 'currentUser').and.returnValue({ ...user, country: undefined });
-    const component = TestBed.createComponent(DashboardOneComponent).componentInstance;
-    component.loadDashboardData();
-    expect(TestBed.inject(CaseService).getCasesByCountry).not.toHaveBeenCalled();
-    expect(TestBed.inject(CaseService).getCasesByUserId).not.toHaveBeenCalled();
-    expect(TestBed.inject(NotificationService).showError).toHaveBeenCalled();
+  describe('Mi día', () => {
+    const q = (element: HTMLElement, id: string) => element.querySelectorAll(`[data-testid="${id}"]`);
+
+    it('lists appointments, inactive cases and pending transfer reports', () => {
+      const myWork = TestBed.inject(MyWorkService) as jasmine.SpyObj<MyWorkService>;
+      myWork.day.and.returnValue(
+        of(
+          day({
+            appointments: [
+              { id: 1, date: '2026-03-01', time: '09:30', overdue: true, caseId: 7, caseNumber: 'CASE-0007', participant: { id: 3, name: 'Ana Perez' } },
+              { id: 2, date: '2026-03-03', time: null, overdue: false, caseId: 8, caseNumber: null, participant: { id: 4, name: 'Luis Gomez' } },
+              { id: 3, date: '2026-03-06', time: null, overdue: false, caseId: 9, caseNumber: null, participant: { id: 5, name: 'Rosa Diaz' } },
+            ],
+            inactiveCases: [{ caseId: 12, caseNumber: null, participant: { id: 6, name: 'Juan Ruiz' }, lastActivity: '2026-01-10T00:00:00Z' }],
+            pendingTransferReports: 2,
+          }),
+        ),
+      );
+      const fixture = TestBed.createComponent(DashboardOneComponent);
+      const component = fixture.componentInstance;
+      component.initChart();
+      component.updateCasesByStatusChart();
+      component.loadMyDay();
+      fixture.detectChanges();
+      const element: HTMLElement = fixture.nativeElement;
+      expect(q(element, 'my-day-appointment').length).toBe(3);
+      expect(q(element, 'my-day-inactive').length).toBe(1);
+      expect(q(element, 'my-day-reports').length).toBe(1);
+      expect(component.myDay!.appointments.map((a) => component.appointmentLevel(a))).toEqual(['overdue', 'today', 'upcoming']);
+      expect(element.querySelector('a[href="/cases/detail/7"]')).not.toBeNull();
+      expect(element.querySelector('a[href="/cases/agenda"]')).not.toBeNull();
+      // La fecha YYYY-MM-DD se interpreta como fecha local, sin desfase de un día
+      expect(component.asLocalDate('2026-03-01').getDate()).toBe(1);
+    });
+
+    it('shows a clear message when there is nothing pending', () => {
+      const fixture = TestBed.createComponent(DashboardOneComponent);
+      const component = fixture.componentInstance;
+      component.initChart();
+      component.updateCasesByStatusChart();
+      component.loadMyDay();
+      fixture.detectChanges();
+      expect(q(fixture.nativeElement, 'my-day-empty').length).toBe(1);
+    });
+
+    it('offers a retry when it cannot be loaded', () => {
+      const myWork = TestBed.inject(MyWorkService) as jasmine.SpyObj<MyWorkService>;
+      myWork.day.and.returnValue(throwError(() => new Error('boom')));
+      const fixture = TestBed.createComponent(DashboardOneComponent);
+      const component = fixture.componentInstance;
+      component.initChart();
+      component.updateCasesByStatusChart();
+      component.loadMyDay();
+      fixture.detectChanges();
+      expect(q(fixture.nativeElement, 'my-day-error').length).toBe(1);
+      myWork.day.and.returnValue(of(day()));
+      component.loadMyDay();
+      fixture.detectChanges();
+      expect(q(fixture.nativeElement, 'my-day-error').length).toBe(0);
+    });
   });
 
   it('renders the average without a percentage or cap and updates when totals change', () => {

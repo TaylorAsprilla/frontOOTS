@@ -3,7 +3,8 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { NgbPaginationModule, NgbDropdownModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { downloadCsv, toCsv } from '../../../core/utils/csv-export';
 import { Subject, takeUntil, debounceTime, distinctUntilChanged, map } from 'rxjs';
 
 import { ParticipantService } from '../../../core/services/participant.service';
@@ -66,11 +67,14 @@ export class ParticipantListComponent implements OnInit, OnDestroy {
   private readonly authService = inject(AuthenticationService);
   private readonly formBuilder = inject(FormBuilder);
   private readonly router = inject(Router);
+  private readonly translocoService = inject(TranslocoService);
   private readonly destroy$ = new Subject<void>();
 
   // Data and state
   participants: Participant[] = [];
   filteredParticipants: Participant[] = [];
+  /** Todos los que cumplen la búsqueda y el estado (no solo la página visible) */
+  private filteredAll: Participant[] = [];
   isLoading = false;
 
   // Pagination
@@ -122,6 +126,23 @@ export class ParticipantListComponent implements OnInit, OnDestroy {
         this.currentPage = 1;
         this.loadParticipants();
       });
+  }
+
+  /** Exporta a CSV (Excel) todos los participantes que cumplen los filtros actuales */
+  exportCsv(): void {
+    const t = (key: string) => this.translocoService.translate(key);
+    const country = (p: Participant) => (typeof p.country === 'string' ? p.country : ((p.country as { name?: string; iso?: string | null } | null)?.name ?? (p.country as { iso?: string | null } | null)?.iso ?? ''));
+    const csv = toCsv(this.filteredAll, [
+      { header: t('participants.export.name'), value: (p) => this.getParticipantFullName(p) },
+      { header: t('participants.export.document'), value: (p) => p.documentNumber },
+      { header: t('participants.export.phone'), value: (p) => p.phoneNumber },
+      { header: t('participants.export.email'), value: (p) => p.email },
+      { header: t('participants.export.city'), value: (p) => [p.city, p.state].filter(Boolean).join(' / ') },
+      { header: t('participants.export.country'), value: (p) => country(p) },
+      { header: t('participants.export.cases'), value: (p) => p.casesCount ?? 0 },
+      { header: t('participants.export.createdAt'), value: (p) => (p.createdAt ? String(p.createdAt).slice(0, 10) : '') },
+    ]);
+    downloadCsv(`participantes-${new Date().toISOString().slice(0, 10)}.csv`, csv);
   }
 
   loadParticipants(): void {
@@ -180,6 +201,7 @@ export class ParticipantListComponent implements OnInit, OnDestroy {
 
         // Calcular total después de filtros
         this.totalItems = filteredData.length;
+        this.filteredAll = filteredData;
 
         // Aplicar paginación local
         const startIndex = (this.currentPage - 1) * this.pageSize;
@@ -193,6 +215,7 @@ export class ParticipantListComponent implements OnInit, OnDestroy {
       error: (error) => {
         this.participants = [];
         this.filteredParticipants = [];
+        this.filteredAll = [];
         this.totalItems = 0;
         this.isLoading = false;
         this.searchForm.get('searchTerm')?.enable({ emitEvent: false });

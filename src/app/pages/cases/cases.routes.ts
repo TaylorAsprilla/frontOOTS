@@ -38,6 +38,14 @@ export const CASES_ROUTES: Routes = [
     },
   },
   {
+    path: 'agenda',
+    loadComponent: () => import('./agenda/agenda.component').then((m) => m.AgendaComponent),
+    title: 'Cases - Agenda',
+    data: {
+      breadcrumb: 'agenda.title',
+    },
+  },
+  {
     path: 'transfer-history',
     // El backend decide qué ve cada rol (todo, su país o sus asignaciones)
     canActivate: [

@@ -123,6 +123,13 @@ const MENU_ITEMS: MenuItem[] = [
     link: '/cases/list',
   },
   {
+    key: 'cases-agenda',
+    label: 'navigation.agenda',
+    isTitle: false,
+    icon: 'calendar',
+    link: '/cases/agenda',
+  },
+  {
     key: 'cases-transfer-history',
     label: 'navigation.transferHistory',
     isTitle: false,

@@ -342,6 +342,8 @@ export interface InterventionPlanDto {
 }
 
 export interface ProgressNoteDto {
+  /** Id de una nota ya guardada: el backend la conserva sin cambios */
+  id?: number;
   startDate: string;
   endDate?: string;
   startTime?: string;

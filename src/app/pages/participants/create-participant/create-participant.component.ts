@@ -13,7 +13,7 @@ import {
 import { Router, ActivatedRoute } from '@angular/router';
 import { NgbNavModule, NgbProgressbarModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, debounceTime, takeUntil } from 'rxjs';
 import { NgxIntlTelInputModule, SearchCountryField, CountryISO, PhoneNumberFormat } from 'ngx-intl-tel-input';
 import { ParticipantService } from '../../../core/services/participant.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -23,6 +23,8 @@ import { ValidationMessages } from '../../../core/interfaces/participant.interfa
 import { CreateParticipantDto } from '../../../core/interfaces/participant-create.interface';
 import { CaseService } from '../../../core/services/case.service';
 import { TokenStorageService } from '../../../core/services/token-storage.service';
+import { LocalizedDatePipe } from '../../../core/pipes/localized-date.pipe';
+import { FormDraftService } from '../../../core/services/form-draft.service';
 import { DocumentType } from '../../configuration/document-types/document-type.interface';
 import { Gender } from '../../configuration/genders/gender.interface';
 import { MaritalStatus } from '../../configuration/marital-status/marital-status.interface';
@@ -48,6 +50,7 @@ import { Participant } from 'src/app/core/interfaces/participant-create.interfac
     TranslocoModule,
     PageTitleComponent,
     NgxIntlTelInputModule,
+    LocalizedDatePipe,
   ],
   templateUrl: './create-participant.component.html',
   styleUrls: ['./create-participant.component.scss'],
@@ -55,6 +58,10 @@ import { Participant } from 'src/app/core/interfaces/participant-create.interfac
 export class CreateParticipantComponent implements OnInit, OnDestroy {
   private readonly caseService = inject(CaseService);
   private readonly tokenStorageService = inject(TokenStorageService);
+  private readonly formDrafts = inject(FormDraftService);
+  private static readonly DRAFT_KEY = 'create-participant';
+  /** Fecha del borrador recuperado (null si no se recuperó ninguno) */
+  draftRestoredAt: string | null = null;
   private readonly route = inject(ActivatedRoute);
   private readonly countryService = inject(CountryService);
   private readonly formBuilder = inject(FormBuilder);
@@ -174,7 +181,38 @@ export class CreateParticipantComponent implements OnInit, OnDestroy {
       this.loadParticipantData(this.participantId);
     } else {
       this.isLoading = false;
+      this.restoreDraft();
+      this.setupDraftAutosave();
     }
+  }
+
+  /** Recupera lo que se había escrito si el registro quedó a medias (solo al crear) */
+  private restoreDraft(): void {
+    const draft = this.formDrafts.load<Record<string, unknown>>(CreateParticipantComponent.DRAFT_KEY);
+    if (!draft) return;
+    this.participantForm.get('personalData')?.patchValue(draft.value, { emitEvent: false });
+    this.participantForm.markAsDirty();
+    this.draftRestoredAt = draft.savedAt;
+  }
+
+  /** Guarda el borrador mientras se escribe; nunca al editar un participante existente */
+  private setupDraftAutosave(): void {
+    this.participantForm.valueChanges.pipe(debounceTime(800), takeUntil(this.destroy$)).subscribe(() => {
+      if (this.participantId || !this.participantForm.dirty) return;
+      const data = { ...(this.participantForm.getRawValue().personalData ?? {}) };
+      // El control de teléfono entrega un objeto: se guarda solo el número
+      data.phoneNumber = this.normalizePhoneValue(data.phoneNumber);
+      data.emergencyContactPhone = this.normalizePhoneValue(data.emergencyContactPhone);
+      this.formDrafts.save(CreateParticipantComponent.DRAFT_KEY, data);
+    });
+  }
+
+  /** Descarta el borrador y deja el formulario vacío */
+  discardDraft(): void {
+    this.formDrafts.clear(CreateParticipantComponent.DRAFT_KEY);
+    this.draftRestoredAt = null;
+    this.participantForm.reset();
+    this.participantForm.get('personalData.countryId')?.setValue(this.defaultCountryId || '');
   }
 
   /**
@@ -1111,6 +1149,8 @@ export class CreateParticipantComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response) => {
           this.isSubmitting = false;
+          this.formDrafts.clear(CreateParticipantComponent.DRAFT_KEY);
+          this.draftRestoredAt = null;
           this.notificationService.showSuccess('Participante creado exitosamente');
 
           // Guardar el ID del participante creado

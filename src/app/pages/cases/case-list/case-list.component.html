@@ -28,6 +28,10 @@
             </div>
             <div class="col-md-6">
               <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-outline-success" (click)="exportCsv()" [disabled]="isExporting || totalItems === 0" data-testid="export-csv">
+                  <i class="mdi" [ngClass]="isExporting ? 'mdi-loading mdi-spin' : 'mdi-file-excel-outline'"></i>
+                  <span class="ms-1">{{ 'cases.export.button' | transloco }}</span>
+                </button>
                 <button type="button" class="btn btn-info" (click)="loadCases()" [disabled]="isLoading">
                   <i class="mdi" [ngClass]="isLoading ? 'mdi-loading mdi-spin' : 'mdi-refresh'"></i>
                   <span class="ms-1">{{ 'app.refresh' | transloco }}</span>
@@ -60,6 +64,19 @@
                 <span class="visually-hidden">{{ 'app.loading' | transloco }}</span>
               </div>
               <p class="mt-2 text-muted">{{ 'cases.loadingCases' | transloco }}</p>
+            </div>
+          }
+
+          @if (!isLoading && filteredCases.length === 0) {
+            <div class="text-center text-muted py-5" data-testid="cases-empty">
+              @if (hasError) {
+                <i class="mdi mdi-alert-circle-outline fs-1 d-block"></i>
+                <p>{{ 'cases.loadError' | transloco }}</p>
+                <button type="button" class="btn btn-outline-primary" (click)="loadCases()">{{ 'app.refresh' | transloco }}</button>
+              } @else {
+                <i class="mdi mdi-folder-open-outline fs-1 d-block"></i>
+                {{ 'cases.noCasesFound' | transloco }}
+              }
             </div>
           }
 
@@ -193,6 +210,18 @@
                             >
                               <i class="mdi mdi-clipboard-check-outline text-success"></i>
                             </a>
+                          }
+                          @if (canAddNote(caseItem)) {
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-light btn-icon"
+                              [ngbTooltip]="'quickNote.title' | transloco"
+                              placement="top"
+                              (click)="openQuickNote(caseItem)"
+                              data-testid="quick-note"
+                            >
+                              <i class="mdi mdi-note-plus-outline text-success"></i>
+                            </button>
                           }
                           @if (canEditCase(caseItem)) {
                             <a

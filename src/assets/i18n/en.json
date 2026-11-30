@@ -244,6 +244,21 @@
     "invalidPhone": "Invalid phone number"
   },
   "participants": {
+    "draft": {
+      "restored": "A draft saved on this date was recovered:",
+      "discard": "Discard draft"
+    },
+    "export": {
+      "button": "Export to Excel",
+      "name": "Name",
+      "document": "Document",
+      "phone": "Phone",
+      "email": "Email",
+      "city": "City",
+      "country": "Country",
+      "cases": "Cases",
+      "createdAt": "Registered on"
+    },
     "title": "Participants",
     "Crear Participante": "Create Participant",
     "create": "Create Participant",
@@ -1135,6 +1150,22 @@
     }
   },
   "cases": {
+    "loadError": "The cases could not be loaded.",
+    "export": {
+      "button": "Export to Excel",
+      "error": "The list could not be exported.",
+      "case": "Case",
+      "participant": "Participant",
+      "document": "Document",
+      "status": "Status",
+      "type": "Type",
+      "createdAt": "Opened on",
+      "closedAt": "Closed on",
+      "notes": "Progress notes",
+      "city": "City",
+      "country": "Country",
+      "reason": "Reason for consultation"
+    },
     "title": "Cases",
     "list": "Cases List",
     "listTitle": "Cases Listing",
@@ -1601,6 +1632,46 @@
     },
     "comingSoonTitle": "Coming soon",
     "comingSoonMessage": "The administrative view of all cases will be available soon."
+  },
+  "quickNote": {
+    "title": "New progress note",
+    "date": "Date",
+    "startTime": "Start time",
+    "endTime": "End time",
+    "attended": "The participant attended",
+    "absenceReason": "Reason for absence",
+    "approachType": "Approach type",
+    "processType": "Process type",
+    "summary": "Session summary",
+    "observations": "Observations",
+    "agreements": "Agreements",
+    "locked": "Once saved, the note is recorded under your name and cannot be edited.",
+    "save": "Save note",
+    "cancel": "Cancel"
+  },
+  "myDay": {
+    "title": "My day",
+    "openAgenda": "Open agenda",
+    "error": "Today's information could not be loaded.",
+    "retry": "Retry",
+    "empty": "You have no appointments or pending items for these days.",
+    "appointments": "Overdue appointments and the next {{days}} days",
+    "noAppointments": "No appointments in this period.",
+    "inactive": "Open cases with no note in {{days}} days",
+    "noInactive": "All your open cases have recent notes.",
+    "moreInactive": "There are more cases without a recent note; the oldest are shown.",
+    "lastActivity": "last note:",
+    "transferReports": "You have {{count}} transfer report(s) to write",
+    "level": {
+      "overdue": "Overdue",
+      "today": "Today",
+      "upcoming": "Upcoming"
+    }
+  },
+  "agenda": {
+    "title": "Agenda",
+    "description": "Follow-up appointments of your open cases. Pick an appointment to open the case.",
+    "error": "The appointments could not be loaded."
   },
   "transferHistory": {
     "title": "Transfer History",

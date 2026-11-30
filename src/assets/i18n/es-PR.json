@@ -243,6 +243,21 @@
     "invalidPhone": "Número de teléfono inválido"
   },
   "participants": {
+    "draft": {
+      "restored": "Se recuperó un borrador guardado el",
+      "discard": "Descartar borrador"
+    },
+    "export": {
+      "button": "Exportar a Excel",
+      "name": "Nombre",
+      "document": "Documento",
+      "phone": "Teléfono",
+      "email": "Correo",
+      "city": "Ciudad",
+      "country": "País",
+      "cases": "Casos",
+      "createdAt": "Fecha de registro"
+    },
     "title": "Participantes",
     "Crear Participante": "Crear Participante",
     "create": "Crear Participante",
@@ -1134,6 +1149,22 @@
     }
   },
   "cases": {
+    "loadError": "No se pudieron cargar los casos.",
+    "export": {
+      "button": "Exportar a Excel",
+      "error": "No se pudo exportar el listado.",
+      "case": "Caso",
+      "participant": "Participante",
+      "document": "Documento",
+      "status": "Estado",
+      "type": "Tipo",
+      "createdAt": "Fecha de apertura",
+      "closedAt": "Fecha de cierre",
+      "notes": "Notas de progreso",
+      "city": "Ciudad",
+      "country": "País",
+      "reason": "Motivo de consulta"
+    },
     "title": "Casos",
     "list": "Lista de Casos",
     "listTitle": "Listado de Casos",
@@ -1600,6 +1631,46 @@
     },
     "comingSoonTitle": "Próximamente",
     "comingSoonMessage": "La vista administrativa de todos los casos estará disponible muy pronto."
+  },
+  "quickNote": {
+    "title": "Nueva nota de progreso",
+    "date": "Fecha",
+    "startTime": "Hora de inicio",
+    "endTime": "Hora de fin",
+    "attended": "El participante asistió",
+    "absenceReason": "Motivo de la inasistencia",
+    "approachType": "Tipo de abordaje",
+    "processType": "Tipo de proceso",
+    "summary": "Resumen de la sesión",
+    "observations": "Observaciones",
+    "agreements": "Acuerdos",
+    "locked": "Una vez guardada, la nota queda registrada con su nombre y no se puede editar.",
+    "save": "Guardar nota",
+    "cancel": "Cancelar"
+  },
+  "myDay": {
+    "title": "Mi día",
+    "openAgenda": "Ver agenda",
+    "error": "No se pudo cargar la información de hoy.",
+    "retry": "Reintentar",
+    "empty": "No tienes citas ni pendientes para estos días.",
+    "appointments": "Citas vencidas y de los próximos {{days}} días",
+    "noAppointments": "Sin citas en este período.",
+    "inactive": "Casos abiertos sin nota en {{days}} días",
+    "noInactive": "Todos tus casos abiertos tienen notas recientes.",
+    "moreInactive": "Hay más casos sin nota reciente; se muestran los más antiguos.",
+    "lastActivity": "última nota:",
+    "transferReports": "Tienes {{count}} informe(s) de transferencia por elaborar",
+    "level": {
+      "overdue": "Vencida",
+      "today": "Hoy",
+      "upcoming": "Próxima"
+    }
+  },
+  "agenda": {
+    "title": "Agenda",
+    "description": "Citas de seguimiento de tus casos abiertos. Elige una cita para abrir el caso.",
+    "error": "No se pudieron cargar las citas."
   },
   "transferHistory": {
     "title": "Historial de Transferencias",
