@@ -1600,5 +1600,37 @@
     },
     "comingSoonTitle": "Próximamente",
     "comingSoonMessage": "La vista administrativa de todos los casos estará disponible muy pronto."
+  },
+  "notificationCenter": {
+    "title": "Notificaciones",
+    "unreadCount": "{{count}} sin leer",
+    "markAllRead": "Marcar todas como leídas",
+    "viewAll": "Ver todas las notificaciones",
+    "empty": "No tienes notificaciones nuevas",
+    "loading": "Cargando…",
+    "error": "No fue posible cargar las notificaciones. Revisa tu conexión.",
+    "retry": "Reintentar",
+    "unread": "Sin leer",
+    "markRead": "Marcar como leída",
+    "open": "Abrir",
+    "hide": "Ocultar",
+    "category": "Categoría",
+    "allCategories": "Todas",
+    "from": "Desde",
+    "to": "Hasta",
+    "clearFilters": "Limpiar filtros",
+    "total": "{{total}} notificaciones",
+    "status": {
+      "all": "Todas",
+      "unread": "No leídas",
+      "read": "Leídas"
+    },
+    "types": {
+      "CASE": "Caso",
+      "TRANSFER": "Transferencia",
+      "DOCUMENT": "Documento",
+      "DISCUSSION": "Discusión de caso",
+      "SUPERVISION": "Supervisión"
+    }
   }
 }

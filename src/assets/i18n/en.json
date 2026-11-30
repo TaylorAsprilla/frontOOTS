@@ -1600,5 +1600,37 @@
     },
     "comingSoonTitle": "Coming soon",
     "comingSoonMessage": "The administrative view of all cases will be available soon."
+  },
+  "notificationCenter": {
+    "title": "Notifications",
+    "unreadCount": "{{count}} unread",
+    "markAllRead": "Mark all as read",
+    "viewAll": "View all notifications",
+    "empty": "You have no new notifications",
+    "loading": "Loading…",
+    "error": "Notifications could not be loaded. Check your connection.",
+    "retry": "Retry",
+    "unread": "Unread",
+    "markRead": "Mark as read",
+    "open": "Open",
+    "hide": "Hide",
+    "category": "Category",
+    "allCategories": "All",
+    "from": "From",
+    "to": "To",
+    "clearFilters": "Clear filters",
+    "total": "{{total}} notifications",
+    "status": {
+      "all": "All",
+      "unread": "Unread",
+      "read": "Read"
+    },
+    "types": {
+      "CASE": "Case",
+      "TRANSFER": "Transfer",
+      "DOCUMENT": "Document",
+      "DISCUSSION": "Case discussion",
+      "SUPERVISION": "Supervision"
+    }
   }
 }

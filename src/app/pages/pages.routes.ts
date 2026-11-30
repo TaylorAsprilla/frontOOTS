@@ -9,6 +9,12 @@ const routes: Routes = [
       import('./dashboard/dashboard-one/dashboard-one.component').then((c) => c.DashboardOneComponent),
   },
   {
+    path: 'notifications',
+    title: 'Notificaciones',
+    loadComponent: () =>
+      import('./notifications/notifications-page.component').then((c) => c.NotificationsPageComponent),
+  },
+  {
     path: 'change-password',
     loadComponent: () =>
       import('../auth/account/change-password/change-password.component').then((c) => c.ChangePasswordComponent),
