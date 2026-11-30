@@ -38,6 +38,18 @@ export const CASES_ROUTES: Routes = [
     },
   },
   {
+    path: 'transfer-history',
+    // El backend decide qué ve cada rol (todo, su país o sus asignaciones)
+    canActivate: [
+      roleGuard(['ADMIN', 'ADMIN_COUNTRY', 'SUPERVISOR', 'COORDINADOR', 'PSICOLOGO', 'ORIENTADOR', 'TRABAJO_SOCIAL', 'USER']),
+    ],
+    loadComponent: () => import('./transfer-history/transfer-history.component').then((m) => m.TransferHistoryComponent),
+    title: 'Cases - Transfer history',
+    data: {
+      breadcrumb: 'transferHistory.title',
+    },
+  },
+  {
     path: 'transfer-reports',
     canActivate: [roleGuard(['ADMIN', 'COORDINADOR', 'SUPERVISOR', 'PSICOLOGO', 'ORIENTADOR', 'TRABAJO_SOCIAL'])],
     loadComponent: () =>

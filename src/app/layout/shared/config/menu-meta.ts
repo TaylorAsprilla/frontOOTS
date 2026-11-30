@@ -65,6 +65,14 @@ const MENU_ITEMS: MenuItem[] = [
         adminOnly: true,
         countryAdminAllowed: true,
       },
+      {
+        key: 'admin-transfer-history',
+        label: 'navigation.transferHistory',
+        link: '/cases/transfer-history',
+        parentKey: 'admin-section',
+        adminOnly: true,
+        countryAdminAllowed: true,
+      },
     ],
   },
 
@@ -113,6 +121,14 @@ const MENU_ITEMS: MenuItem[] = [
     isTitle: false,
     icon: 'folder',
     link: '/cases/list',
+  },
+  {
+    key: 'cases-transfer-history',
+    label: 'navigation.transferHistory',
+    isTitle: false,
+    icon: 'repeat',
+    link: '/cases/transfer-history',
+    hideForAdmins: true,
   },
   {
     key: 'cases-transfer-approvals',

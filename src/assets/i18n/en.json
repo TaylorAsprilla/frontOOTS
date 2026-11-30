@@ -78,6 +78,7 @@
     "transferReports": "Transfer reports to write",
     "supervision": "Supervision",
     "transferApprovals": "Transfer approvals",
+    "transferHistory": "Transfer history",
     "management": "Management",
     "calendar": "Calendar",
     "chat": "Chat",
@@ -1600,6 +1601,84 @@
     },
     "comingSoonTitle": "Coming soon",
     "comingSoonMessage": "The administrative view of all cases will be available soon."
+  },
+  "transferHistory": {
+    "title": "Transfer History",
+    "description": "Review and traceability of the transfers made in OOTS.",
+    "available": "{{count}} transfers available",
+    "updatedAt": "Last updated",
+    "summaryError": "The indicators could not be loaded.",
+    "retry": "Retry",
+    "error": "The transfer history could not be loaded.",
+    "empty": "No transfers match the search.",
+    "viewTrace": "Traceability",
+    "pageSize": "Rows per page",
+    "showing": "Showing {{count}} of {{total}}",
+    "cards": {
+      "total": "Total transfers",
+      "participants": "Participants affected",
+      "cases": "Cases transferred",
+      "period": "Transfers in the period"
+    },
+    "filters": {
+      "search": "Search",
+      "searchPlaceholder": "Participant, document or case",
+      "status": "Status",
+      "from": "From",
+      "to": "To",
+      "country": "Country",
+      "all": "All",
+      "requestedBy": "Performed by",
+      "previous": "Previous owner",
+      "new": "New owner",
+      "clear": "Clear filters"
+    },
+    "status": {
+      "APPROVED": "Approved",
+      "ALL": "All",
+      "PENDING": "Pending approval",
+      "AWAITING_REPORT": "Awaiting report",
+      "REJECTED": "Rejected"
+    },
+    "type": {
+      "CASE": "Case"
+    },
+    "columns": {
+      "date": "Date and time",
+      "type": "Type",
+      "identification": "Identification",
+      "participant": "Participant",
+      "previous": "Previous owner",
+      "new": "New owner",
+      "requestedBy": "Performed by",
+      "country": "Country",
+      "reason": "Reason",
+      "action": "Action"
+    },
+    "detail": {
+      "title": "Transfer detail",
+      "close": "Close",
+      "error": "The detail could not be loaded.",
+      "id": "Transfer",
+      "reviewNote": "Review note",
+      "report": "Transfer report",
+      "workSummary": "Work carried out",
+      "assessment": "Assessment",
+      "achievements": "Achievements",
+      "recommendations": "Recommendations"
+    },
+    "timeline": {
+      "title": "Assignment history",
+      "ofCase": "Of the case",
+      "ofParticipant": "Of the participant",
+      "empty": "No movements recorded.",
+      "initial": "Initial registration",
+      "case": "Case",
+      "responsible": "Owner",
+      "requestedBy": "Performed by",
+      "approvedBy": "Approved by",
+      "note": "Only recorded movements are shown; an empty value (—) means it was not recorded."
+    }
   },
   "notificationCenter": {
     "title": "Notifications",

@@ -1,0 +1,317 @@
+<div class="container-fluid py-3">
+  <!-- Encabezado -->
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h4 class="mb-1"><i class="mdi mdi-swap-horizontal-circle-outline me-2"></i>{{ 'transferHistory.title' | transloco }}</h4>
+      <p class="text-muted mb-0">{{ 'transferHistory.description' | transloco }}</p>
+    </div>
+    <div class="text-md-end">
+      <div class="fs-5 fw-semibold" data-testid="total">
+        {{ 'transferHistory.available' | transloco: { count: total } }}
+      </div>
+      @if (updatedAt) {
+        <small class="text-muted">{{ 'transferHistory.updatedAt' | transloco }}: {{ updatedAt | localizedDate: 'medium' }}</small>
+      }
+    </div>
+  </div>
+
+  <!-- Indicadores -->
+  <div class="row g-3 mb-3" data-testid="summary">
+    @if (summaryError) {
+      <div class="col-12">
+        <div class="alert alert-warning mb-0 d-flex justify-content-between align-items-center">
+          {{ 'transferHistory.summaryError' | transloco }}
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="reload()">{{ 'transferHistory.retry' | transloco }}</button>
+        </div>
+      </div>
+    } @else {
+      <div class="col-6 col-lg-3">
+        <div class="card h-100 mb-0"><div class="card-body">
+          <div class="text-muted small">{{ 'transferHistory.cards.total' | transloco }}</div>
+          <div class="fs-3 fw-bold">{{ summary ? summary.total : '…' }}</div>
+        </div></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card h-100 mb-0"><div class="card-body">
+          <div class="text-muted small">{{ 'transferHistory.cards.participants' | transloco }}</div>
+          <div class="fs-3 fw-bold">{{ summary ? summary.participantsAffected : '…' }}</div>
+        </div></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card h-100 mb-0"><div class="card-body">
+          <div class="text-muted small">{{ 'transferHistory.cards.cases' | transloco }}</div>
+          <div class="fs-3 fw-bold">{{ summary ? summary.casesTransferred : '…' }}</div>
+        </div></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card h-100 mb-0"><div class="card-body">
+          <div class="text-muted small">{{ 'transferHistory.cards.period' | transloco }}</div>
+          <div class="fs-3 fw-bold">{{ summary ? summary.period.count : '…' }}</div>
+          @if (summary) {
+            <small class="text-muted">{{ summary.period.from }} → {{ summary.period.to }}</small>
+          }
+        </div></div>
+      </div>
+    }
+  </div>
+
+  <!-- Filtros -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-2">
+        <div class="col-12 col-md-6 col-xl-3">
+          <label class="form-label small mb-1" for="th-search">{{ 'transferHistory.filters.search' | transloco }}</label>
+          <input
+            id="th-search"
+            type="search"
+            class="form-control"
+            [ngModel]="filters.search"
+            (ngModelChange)="onSearch($event)"
+            [placeholder]="'transferHistory.filters.searchPlaceholder' | transloco"
+            maxlength="100"
+          />
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+          <label class="form-label small mb-1" for="th-status">{{ 'transferHistory.filters.status' | transloco }}</label>
+          <select id="th-status" class="form-select" [(ngModel)]="filters.status" (change)="applyFilters()">
+            @for (s of statuses; track s) {
+              <option [value]="s">{{ 'transferHistory.status.' + s | transloco }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+          <label class="form-label small mb-1" for="th-from">{{ 'transferHistory.filters.from' | transloco }}</label>
+          <input id="th-from" type="date" class="form-control" [(ngModel)]="filters.from" [max]="filters.to || null" (change)="applyFilters()" />
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+          <label class="form-label small mb-1" for="th-to">{{ 'transferHistory.filters.to' | transloco }}</label>
+          <input id="th-to" type="date" class="form-control" [(ngModel)]="filters.to" [min]="filters.from || null" (change)="applyFilters()" />
+        </div>
+        @if (canFilterCountry) {
+          <div class="col-6 col-md-3 col-xl-3">
+            <label class="form-label small mb-1" for="th-country">{{ 'transferHistory.filters.country' | transloco }}</label>
+            <select id="th-country" class="form-select" [(ngModel)]="filters.countryId" (change)="applyFilters()">
+              <option [ngValue]="null">{{ 'transferHistory.filters.all' | transloco }}</option>
+              @for (c of countries; track c.id) {
+                <option [ngValue]="c.id">{{ c.name }}</option>
+              }
+            </select>
+          </div>
+        }
+        <div class="col-12 col-md-4">
+          <label class="form-label small mb-1" for="th-by">{{ 'transferHistory.filters.requestedBy' | transloco }}</label>
+          <select id="th-by" class="form-select" [(ngModel)]="filters.transferredById" (change)="applyFilters()">
+            <option [ngValue]="null">{{ 'transferHistory.filters.all' | transloco }}</option>
+            @for (p of people.requestedBy; track p.id) {
+              <option [ngValue]="p.id">{{ p.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label small mb-1" for="th-prev">{{ 'transferHistory.filters.previous' | transloco }}</label>
+          <select id="th-prev" class="form-select" [(ngModel)]="filters.fromUserId" (change)="applyFilters()">
+            <option [ngValue]="null">{{ 'transferHistory.filters.all' | transloco }}</option>
+            @for (p of people.previousResponsible; track p.id) {
+              <option [ngValue]="p.id">{{ p.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label small mb-1" for="th-new">{{ 'transferHistory.filters.new' | transloco }}</label>
+          <select id="th-new" class="form-select" [(ngModel)]="filters.toUserId" (change)="applyFilters()">
+            <option [ngValue]="null">{{ 'transferHistory.filters.all' | transloco }}</option>
+            @for (p of people.newResponsible; track p.id) {
+              <option [ngValue]="p.id">{{ p.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="mt-2 text-end">
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="clearFilters()">
+          {{ 'transferHistory.filters.clear' | transloco }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="card">
+    <div class="card-body">
+      @if (isLoading) {
+        <div class="text-center py-5" data-testid="loading"><span class="spinner-border"></span></div>
+      } @else if (hasError) {
+        <div class="text-center py-5" data-testid="error">
+          <p class="text-muted">{{ 'transferHistory.error' | transloco }}</p>
+          <button type="button" class="btn btn-outline-primary" (click)="reload()">{{ 'transferHistory.retry' | transloco }}</button>
+        </div>
+      } @else if (items.length === 0) {
+        <div class="text-center text-muted py-5" data-testid="empty">
+          <i class="mdi mdi-database-search-outline fs-1 d-block"></i>
+          {{ 'transferHistory.empty' | transloco }}
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th role="button" (click)="toggleOrder()" [attr.aria-sort]="order === 'DESC' ? 'descending' : 'ascending'">
+                  {{ 'transferHistory.columns.date' | transloco }}
+                  <i class="mdi" [ngClass]="order === 'DESC' ? 'mdi-arrow-down' : 'mdi-arrow-up'"></i>
+                </th>
+                <th>{{ 'transferHistory.columns.type' | transloco }}</th>
+                <th>{{ 'transferHistory.columns.identification' | transloco }}</th>
+                <th>{{ 'transferHistory.columns.participant' | transloco }}</th>
+                <th>{{ 'transferHistory.columns.previous' | transloco }}</th>
+                <th>{{ 'transferHistory.columns.new' | transloco }}</th>
+                <th>{{ 'transferHistory.columns.requestedBy' | transloco }}</th>
+                <th>{{ 'transferHistory.columns.country' | transloco }}</th>
+                <th>{{ 'transferHistory.columns.reason' | transloco }}</th>
+                <th class="text-end">{{ 'transferHistory.columns.action' | transloco }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items; track item.id) {
+                <tr data-testid="row">
+                  <td class="text-nowrap">
+                    {{ item.at | localizedDate: 'short' }}
+                    <div>
+                      <span class="badge" [ngClass]="statusClass(item.status)">{{ 'transferHistory.status.' + item.status | transloco }}</span>
+                    </div>
+                  </td>
+                  <td>{{ 'transferHistory.type.' + item.type | transloco }}</td>
+                  <td class="text-nowrap">{{ item.caseNumber || item.caseId }}</td>
+                  <td>{{ item.participant.name }}</td>
+                  <td>{{ person(item.previousResponsible) }}</td>
+                  <td>{{ person(item.newResponsible) }}</td>
+                  <td>{{ person(item.requestedBy) }}</td>
+                  <td>{{ item.country?.name || '—' }}</td>
+                  <td class="text-truncate" style="max-width: 220px" [title]="item.reason || ''">{{ item.reason || '—' }}</td>
+                  <td class="text-end">
+                    <button type="button" class="btn btn-sm btn-outline-primary" (click)="open(item)">
+                      <i class="mdi mdi-timeline-clock-outline me-1"></i>{{ 'transferHistory.viewTrace' | transloco }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+          <div class="d-flex align-items-center gap-2">
+            <select class="form-select form-select-sm w-auto" [(ngModel)]="pageSize" (change)="onPageSizeChange()" [attr.aria-label]="'transferHistory.pageSize' | transloco">
+              @for (n of pageSizes; track n) {
+                <option [ngValue]="n">{{ n }}</option>
+              }
+            </select>
+            <small class="text-muted">{{ 'transferHistory.showing' | transloco: { count: items.length, total: total } }}</small>
+          </div>
+          <ngb-pagination
+            [page]="page"
+            [pageSize]="pageSize"
+            [collectionSize]="total"
+            [maxSize]="5"
+            [rotate]="true"
+            [boundaryLinks]="true"
+            (pageChange)="onPageChange($event)"
+          ></ngb-pagination>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Detalle y trazabilidad -->
+@if (detailLoading || detailError || selected) {
+  <div class="position-fixed top-0 start-0 w-100 h-100" style="background: rgba(0, 0, 0, 0.4); z-index: 1050" (click)="close()"></div>
+  <aside
+    class="position-fixed top-0 end-0 h-100 bg-body shadow overflow-auto p-3"
+    style="width: min(560px, 100vw); z-index: 1055"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'transferHistory.detail.title' | transloco"
+    data-testid="detail"
+  >
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">{{ 'transferHistory.detail.title' | transloco }}</h5>
+      <button type="button" class="btn-close" [attr.aria-label]="'transferHistory.detail.close' | transloco" (click)="close()"></button>
+    </div>
+
+    @if (detailLoading) {
+      <div class="text-center py-5"><span class="spinner-border"></span></div>
+    } @else if (detailError) {
+      <div class="alert alert-warning">{{ 'transferHistory.detail.error' | transloco }}</div>
+    } @else if (selected) {
+      <dl class="row mb-3">
+        <dt class="col-5">{{ 'transferHistory.detail.id' | transloco }}</dt>
+        <dd class="col-7">#{{ selected.id }}</dd>
+        <dt class="col-5">{{ 'transferHistory.columns.type' | transloco }}</dt>
+        <dd class="col-7">{{ 'transferHistory.type.' + selected.type | transloco }}</dd>
+        <dt class="col-5">{{ 'transferHistory.columns.identification' | transloco }}</dt>
+        <dd class="col-7">{{ selected.caseNumber || selected.caseId }}</dd>
+        <dt class="col-5">{{ 'transferHistory.columns.participant' | transloco }}</dt>
+        <dd class="col-7">{{ selected.participant.name }}</dd>
+        <dt class="col-5">{{ 'transferHistory.columns.country' | transloco }}</dt>
+        <dd class="col-7">{{ selected.country?.name || '—' }}</dd>
+        <dt class="col-5">{{ 'transferHistory.columns.date' | transloco }}</dt>
+        <dd class="col-7">{{ selected.at | localizedDate: 'medium' }}</dd>
+        <dt class="col-5">{{ 'transferHistory.filters.status' | transloco }}</dt>
+        <dd class="col-7">
+          <span class="badge" [ngClass]="statusClass(selected.status)">{{ 'transferHistory.status.' + selected.status | transloco }}</span>
+        </dd>
+        <dt class="col-5">{{ 'transferHistory.columns.requestedBy' | transloco }}</dt>
+        <dd class="col-7">{{ person(selected.requestedBy) }}</dd>
+        <dt class="col-5">{{ 'transferHistory.columns.previous' | transloco }}</dt>
+        <dd class="col-7">{{ person(selected.previousResponsible) }}</dd>
+        <dt class="col-5">{{ 'transferHistory.columns.new' | transloco }}</dt>
+        <dd class="col-7">{{ person(selected.newResponsible) }}</dd>
+        @if (selected.approvedBy) {
+          <dt class="col-5">{{ 'transferHistory.timeline.approvedBy' | transloco }}</dt>
+          <dd class="col-7">{{ person(selected.approvedBy) }}</dd>
+        }
+        <dt class="col-5">{{ 'transferHistory.columns.reason' | transloco }}</dt>
+        <dd class="col-7" style="white-space: pre-wrap">{{ selected.reason || '—' }}</dd>
+        @if (selected.report.reviewNote) {
+          <dt class="col-5">{{ 'transferHistory.detail.reviewNote' | transloco }}</dt>
+          <dd class="col-7" style="white-space: pre-wrap">{{ selected.report.reviewNote }}</dd>
+        }
+      </dl>
+
+      @if (selected.report.workSummary || selected.report.assessment || selected.report.achievements || selected.report.recommendations) {
+        <h6>{{ 'transferHistory.detail.report' | transloco }}</h6>
+        <div class="mb-3 small" style="white-space: pre-wrap">
+          @if (selected.report.workSummary) {
+            <p class="mb-1"><strong>{{ 'transferHistory.detail.workSummary' | transloco }}:</strong> {{ selected.report.workSummary }}</p>
+          }
+          @if (selected.report.assessment) {
+            <p class="mb-1"><strong>{{ 'transferHistory.detail.assessment' | transloco }}:</strong> {{ selected.report.assessment }}</p>
+          }
+          @if (selected.report.achievements) {
+            <p class="mb-1"><strong>{{ 'transferHistory.detail.achievements' | transloco }}:</strong> {{ selected.report.achievements }}</p>
+          }
+          @if (selected.report.recommendations) {
+            <p class="mb-1"><strong>{{ 'transferHistory.detail.recommendations' | transloco }}:</strong> {{ selected.report.recommendations }}</p>
+          }
+        </div>
+      }
+
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0">{{ 'transferHistory.timeline.title' | transloco }}</h6>
+        <div class="btn-group btn-group-sm" role="group">
+          <button type="button" class="btn" [ngClass]="traceType === 'CASE' ? 'btn-primary' : 'btn-outline-primary'" (click)="showTrace('CASE')">
+            {{ 'transferHistory.timeline.ofCase' | transloco }}
+          </button>
+          <button type="button" class="btn" [ngClass]="traceType === 'PARTICIPANT' ? 'btn-primary' : 'btn-outline-primary'" (click)="showTrace('PARTICIPANT')">
+            {{ 'transferHistory.timeline.ofParticipant' | transloco }}
+          </button>
+        </div>
+      </div>
+      @if (traceLoading) {
+        <div class="text-center py-3"><span class="spinner-border spinner-border-sm"></span></div>
+      } @else {
+        <app-transfer-timeline [timeline]="trace"></app-transfer-timeline>
+      }
+      <p class="text-muted small mt-2 mb-0">{{ 'transferHistory.timeline.note' | transloco }}</p>
+    }
+  </aside>
+}
