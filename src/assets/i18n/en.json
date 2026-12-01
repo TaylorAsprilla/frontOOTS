@@ -2163,6 +2163,7 @@
     "statusError": "The status could not be changed"
   },
   "transferHistory": {
+    "selfApproved": "Self-approved (requester and approver are the same person)",
     "title": "Transfer History",
     "description": "Review and traceability of the transfers made in OOTS.",
     "available": "{{count}} transfers available",

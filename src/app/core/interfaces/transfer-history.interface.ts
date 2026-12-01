@@ -54,6 +54,10 @@ export interface TransferHistoryDetail extends TransferHistoryItem {
     recommendations: string | null;
     reportedAt: string | null;
     reviewNote: string | null;
+    selfApproved?: boolean;
+    requestedByRole?: string | null;
+    fromCountryId?: number | null;
+    toCountryId?: number | null;
   };
   timeline: TransferTimeline;
 }
