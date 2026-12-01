@@ -2163,7 +2163,7 @@
     "statusError": "The status could not be changed"
   },
   "transferHistory": {
-    "selfApproved": "Self-approved (requester and approver are the same person)",
+    "selfApproved": "Self-approved (the report author also approved)",
     "title": "Transfer History",
     "description": "Review and traceability of the transfers made in OOTS.",
     "available": "{{count}} transfers available",
@@ -2221,6 +2221,7 @@
       "close": "Close",
       "error": "The detail could not be loaded.",
       "id": "Transfer",
+      "countries": "Origin → destination country",
       "reviewNote": "Review note",
       "report": "Transfer report",
       "workSummary": "Work carried out",

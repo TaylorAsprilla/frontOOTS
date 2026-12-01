@@ -58,6 +58,8 @@ export interface TransferHistoryDetail extends TransferHistoryItem {
     requestedByRole?: string | null;
     fromCountryId?: number | null;
     toCountryId?: number | null;
+    fromCountryName?: string | null;
+    toCountryName?: string | null;
   };
   timeline: TransferTimeline;
 }

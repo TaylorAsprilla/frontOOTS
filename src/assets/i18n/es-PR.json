@@ -2163,7 +2163,7 @@
     "statusError": "No se pudo cambiar el estado"
   },
   "transferHistory": {
-    "selfApproved": "Autoaprobada (solicitante y aprobador son la misma persona)",
+    "selfApproved": "Autoaprobada (quien elaboró el informe también aprobó)",
     "title": "Historial de Transferencias",
     "description": "Consulta y trazabilidad de las transferencias realizadas en OOTS.",
     "available": "{{count}} transferencias disponibles",
@@ -2221,6 +2221,7 @@
       "close": "Cerrar",
       "error": "No se pudo cargar el detalle.",
       "id": "Transferencia",
+      "countries": "País de origen → destino",
       "reviewNote": "Observación de la revisión",
       "report": "Informe de transferencia",
       "workSummary": "Labor realizada",

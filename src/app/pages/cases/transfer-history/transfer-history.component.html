@@ -260,7 +260,16 @@
           <span class="badge" [ngClass]="statusClass(selected.status)">{{ 'transferHistory.status.' + selected.status | transloco }}</span>
         </dd>
         <dt class="col-5">{{ 'transferHistory.columns.requestedBy' | transloco }}</dt>
-        <dd class="col-7">{{ person(selected.requestedBy) }}</dd>
+        <dd class="col-7">
+          {{ person(selected.requestedBy) }}
+          @if (selected.report.requestedByRole) {
+            <span class="text-muted small">({{ selected.report.requestedByRole }})</span>
+          }
+        </dd>
+        @if (selected.report.fromCountryName || selected.report.toCountryName) {
+          <dt class="col-5">{{ 'transferHistory.detail.countries' | transloco }}</dt>
+          <dd class="col-7">{{ selected.report.fromCountryName || '—' }} → {{ selected.report.toCountryName || '—' }}</dd>
+        }
         <dt class="col-5">{{ 'transferHistory.columns.previous' | transloco }}</dt>
         <dd class="col-7">{{ person(selected.previousResponsible) }}</dd>
         <dt class="col-5">{{ 'transferHistory.columns.new' | transloco }}</dt>
