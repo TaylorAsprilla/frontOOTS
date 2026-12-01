@@ -171,12 +171,16 @@ describe('Cases by status summary', () => {
       expect(cells[1].classList.contains('is-today')).toBeFalse();
       // Cada cita cae en el cuadro de su día
       expect(component.myDayWeek.map((d) => d.appointments.map((a) => a.id))).toEqual([[2], [], [], [3], [], [], []]);
-      // La vencida va aparte, en rojo y con letra blanca
+      // La vencida va aparte, en tono pizarra (sin rojo)
       const overdue = q(element, 'my-day-overdue');
       expect(overdue.length).toBe(1);
       expect(component.overdueAppointments.map((a) => a.id)).toEqual([1]);
-      expect(overdue[0].querySelector('.my-day-chip')?.classList.contains('text-white')).toBeTrue();
-      expect(element.querySelector('.badge.bg-danger')?.classList.contains('text-white')).toBeTrue();
+      expect(overdue[0].querySelectorAll('.my-day-chip').length).toBe(1);
+      const myDay = q(element, 'my-day')[0] as HTMLElement;
+      expect(myDay.querySelector('.my-day-badge-overdue')).not.toBeNull();
+      expect(myDay.querySelector('.bg-danger')).toBeNull();
+      // Desde aquí también se agenda una cita
+      expect(q(element, 'my-day-schedule').length).toBe(1);
       expect(q(element, 'my-day-inactive').length).toBe(1);
       expect(q(element, 'my-day-reports').length).toBe(1);
       expect(component.myDay!.appointments.map((a) => component.appointmentLevel(a))).toEqual(['overdue', 'today', 'upcoming']);

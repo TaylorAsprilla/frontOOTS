@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AuthenticationService } from '../../../core/services/auth.service';
 import { AvatarTourService } from '../../../core/services/avatar-tour.service';
 import { ProfileAvatarService } from '../../../core/services/profile-avatar.service';
@@ -14,7 +15,14 @@ describe('AvatarOnboardingComponent', () => {
 
   const create = () => {
     TestBed.configureTestingModule({
-      imports: [AvatarOnboardingComponent],
+      imports: [
+        AvatarOnboardingComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { es: { usersUi: { changePhoto: 'Cambiar foto' } } },
+          translocoConfig: { availableLangs: ['es'], defaultLang: 'es' },
+          preloadLangs: true,
+        }),
+      ],
       providers: [
         { provide: AuthenticationService, useValue: { currentUser: () => ({ id: 42 }) } },
         { provide: ProfileAvatarService, useValue: { loaded, url, tourSeen, markTourSeen } },

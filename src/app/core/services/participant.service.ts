@@ -1,3 +1,4 @@
+import { TranslocoService } from '@ngneat/transloco';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject, throwError, of } from 'rxjs';
@@ -28,6 +29,7 @@ export class ParticipantService {
 
   private readonly http = inject(HttpClient);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly tokenStorageService = inject(TokenStorageService);
   private readonly apiUrl = `${this.url}/participants`; // Base API URL
 
@@ -94,7 +96,7 @@ export class ParticipantService {
       }),
       catchError((error) => {
         this.loadingSubject.next(false);
-        this.notificationService.showError('No se pudo cargar la lista de participantes. Verifique su conexión e intente nuevamente.');
+        this.notificationService.showError(this.translocoService.translate('messages.participantsLoadError'));
         return throwError(() => error);
       }),
     );
@@ -118,7 +120,7 @@ export class ParticipantService {
         }),
         catchError((error) => {
           this.loadingSubject.next(false);
-          this.notificationService.showError('Error al cargar los participantes del usuario');
+          this.notificationService.showError(this.translocoService.translate('messages.userParticipantsLoadError'));
           return throwError(() => error);
         }),
       );
@@ -139,7 +141,7 @@ export class ParticipantService {
         }),
         catchError((error) => {
           this.loadingSubject.next(false);
-          this.notificationService.showError('Error al cargar los participantes del país');
+          this.notificationService.showError(this.translocoService.translate('messages.countryParticipantsLoadError'));
           return throwError(() => error);
         }),
       );
@@ -158,7 +160,7 @@ export class ParticipantService {
       }),
       catchError((error) => {
         this.loadingSubject.next(false);
-        this.notificationService.showError('No se pudo cargar la información del participante. Verifique su conexión y vuelva a intentarlo.');
+        this.notificationService.showError(this.translocoService.translate('messages.participantLoadError'));
         return throwError(() => error);
       }),
     );
@@ -177,7 +179,7 @@ export class ParticipantService {
       .pipe(
         map((response) => {
           this.loadingSubject.next(false);
-          this.notificationService.showSuccess('Participante creado exitosamente');
+          this.notificationService.showSuccess(this.translocoService.translate('messages.participantCreated'));
 
           // Update local state if needed
           const currentParticipants = this.participantsSubject.value;
@@ -212,7 +214,7 @@ export class ParticipantService {
       .pipe(
         map((response) => {
           this.loadingSubject.next(false);
-          this.notificationService.showSuccess('Participante actualizado exitosamente');
+          this.notificationService.showSuccess(this.translocoService.translate('messages.participantUpdated'));
 
           // Update local state
           const currentParticipants = this.participantsSubject.value;
@@ -251,7 +253,7 @@ export class ParticipantService {
     return this.http.delete<{ success: boolean; message?: string }>(`${this.apiUrl}/${id}`).pipe(
       map((response) => {
         this.loadingSubject.next(false);
-        this.notificationService.showSuccess('Participante eliminado correctamente.');
+        this.notificationService.showSuccess(this.translocoService.translate('messages.participantDeleted'));
 
         // Update local state
         const currentParticipants = this.participantsSubject.value;
@@ -262,7 +264,7 @@ export class ParticipantService {
       }),
       catchError((error) => {
         this.loadingSubject.next(false);
-        this.notificationService.showError('No se pudo eliminar el participante. Verifique sus permisos y vuelva a intentarlo.');
+        this.notificationService.showError(this.translocoService.translate('messages.participantDeleteError'));
         return throwError(() => error);
       }),
     );

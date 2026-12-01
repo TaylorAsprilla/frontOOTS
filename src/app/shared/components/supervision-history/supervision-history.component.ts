@@ -1,3 +1,4 @@
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { Component, Input, OnChanges, OnDestroy, SimpleChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -15,13 +16,14 @@ import { LocalizedDatePipe } from '../../../core/pipes/localized-date.pipe';
 @Component({
   selector: 'app-supervision-history',
   standalone: true,
-  imports: [CommonModule, RouterLink, LocalizedDatePipe],
+  imports: [CommonModule, RouterLink, LocalizedDatePipe, TranslocoModule],
   templateUrl: './supervision-history.component.html',
 })
 export class SupervisionHistoryComponent implements OnChanges, OnDestroy {
   private readonly service = inject(SupervisionService);
   private readonly roleService = inject(RoleService);
   private readonly notifications = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly destroy$ = new Subject<void>();
 
   @Input({ required: true }) caseId!: number;
@@ -67,7 +69,7 @@ export class SupervisionHistoryComponent implements OnChanges, OnDestroy {
           anchor.click();
           URL.revokeObjectURL(url);
         },
-        error: () => this.notifications.showError('No fue posible descargar el PDF'),
+        error: () => this.notifications.showError(this.translocoService.translate('supervisionUi.pdfError')),
       });
   }
 

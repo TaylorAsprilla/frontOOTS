@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { Subject, takeUntil } from 'rxjs';
 
 import { CaseService } from '../../../core/services/case.service';
@@ -15,12 +16,13 @@ import { LocalizedDatePipe } from '../../../core/pipes/localized-date.pipe';
 @Component({
   selector: 'app-transfer-reports',
   standalone: true,
-  imports: [CommonModule, FormsModule, LocalizedDatePipe],
+  imports: [CommonModule, FormsModule, LocalizedDatePipe, TranslocoModule],
   templateUrl: './transfer-reports.component.html',
 })
 export class TransferReportsComponent implements OnInit, OnDestroy {
   private readonly caseService = inject(CaseService);
   private readonly notificationService = inject(NotificationService);
+  private readonly transloco = inject(TranslocoService);
   private readonly destroy$ = new Subject<void>();
 
   transfers: CaseTransfer[] = [];
@@ -28,11 +30,12 @@ export class TransferReportsComponent implements OnInit, OnDestroy {
   busyId: number | null = null;
   forms: Record<number, SubmitTransferReportDto> = {};
 
+  /** `label` y `placeholder` son claves de traducción */
   readonly fields: { key: keyof SubmitTransferReportDto; label: string; placeholder: string }[] = [
-    { key: 'workSummary', label: 'Resumen de la labor realizada', placeholder: 'Describa la labor realizada con el participante...' },
-    { key: 'assessment', label: 'Ponderación', placeholder: 'Ponderación del caso...' },
-    { key: 'achievements', label: 'Logros', placeholder: 'Logros alcanzados...' },
-    { key: 'recommendations', label: 'Recomendaciones', placeholder: 'Recomendaciones para el nuevo profesional...' },
+    { key: 'workSummary', label: 'transfers.fields.workSummary', placeholder: 'transfers.fields.workSummaryPlaceholder' },
+    { key: 'assessment', label: 'transfers.fields.assessment', placeholder: 'transfers.fields.assessmentPlaceholder' },
+    { key: 'achievements', label: 'transfers.fields.achievements', placeholder: 'transfers.fields.achievementsPlaceholder' },
+    { key: 'recommendations', label: 'transfers.fields.recommendations', placeholder: 'transfers.fields.recommendationsPlaceholder' },
   ];
 
   ngOnInit(): void {
@@ -68,7 +71,9 @@ export class TransferReportsComponent implements OnInit, OnDestroy {
     const form = this.forms[transfer.id];
     const missing = this.fields.find((field) => !form[field.key].trim());
     if (missing) {
-      this.notificationService.showWarning(`Complete: ${missing.label}`);
+      this.notificationService.showWarning(
+        this.transloco.translate('transfers.reports.complete', { field: this.transloco.translate(missing.label) }),
+      );
       return;
     }
     this.busyId = transfer.id;

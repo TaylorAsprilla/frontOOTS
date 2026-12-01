@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { JoyrideModule } from 'ngx-joyride';
 import { Subject, takeUntil } from 'rxjs';
 
@@ -29,6 +29,7 @@ export class MyProfileComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthenticationService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly destroy$ = new Subject<void>();
   readonly profileAvatar = inject(ProfileAvatarService);
   readonly avatarTour = inject(AvatarTourService);
@@ -121,12 +122,12 @@ export class MyProfileComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
-          this.notificationService.showSuccess('Perfil actualizado exitosamente');
+          this.notificationService.showSuccess(this.translocoService.translate('usersUi.profileUpdated'));
           this.profileForm.markAsPristine();
           this.isSaving = false;
         },
         error: () => {
-          this.notificationService.showError('No se pudo actualizar el perfil. Intenta de nuevo.');
+          this.notificationService.showError(this.translocoService.translate('usersUi.profileUpdateError'));
           this.isSaving = false;
         },
       });
@@ -139,11 +140,11 @@ export class MyProfileComponent implements OnInit, OnDestroy {
     if (!file || this.isUploadingAvatar) return;
 
     if (!AVATAR_ACCEPTED_TYPES.includes(file.type)) {
-      this.notificationService.showWarning('Formato no permitido. Use una imagen JPG, PNG o WebP');
+      this.notificationService.showWarning(this.translocoService.translate('usersUi.photoFormat'));
       return;
     }
     if (file.size > AVATAR_MAX_SOURCE_MB * 1024 * 1024) {
-      this.notificationService.showWarning(`La imagen supera los ${AVATAR_MAX_SOURCE_MB} MB`);
+      this.notificationService.showWarning(this.translocoService.translate('usersUi.photoTooLarge', { mb: AVATAR_MAX_SOURCE_MB }));
       return;
     }
 
@@ -156,7 +157,7 @@ export class MyProfileComponent implements OnInit, OnDestroy {
         .subscribe({
           next: () => {
             this.isUploadingAvatar = false;
-            this.notificationService.showSuccess('Foto de perfil actualizada');
+            this.notificationService.showSuccess(this.translocoService.translate('usersUi.photoUpdated'));
           },
           error: (error) => {
             this.isUploadingAvatar = false;
@@ -165,7 +166,7 @@ export class MyProfileComponent implements OnInit, OnDestroy {
         });
     } catch {
       this.isUploadingAvatar = false;
-      this.notificationService.showError('No fue posible procesar la imagen seleccionada');
+      this.notificationService.showError(this.translocoService.translate('usersUi.photoProcessError'));
     }
   }
 
@@ -178,7 +179,7 @@ export class MyProfileComponent implements OnInit, OnDestroy {
       .subscribe({
         next: () => {
           this.isUploadingAvatar = false;
-          this.notificationService.showSuccess('Foto de perfil eliminada');
+          this.notificationService.showSuccess(this.translocoService.translate('usersUi.photoRemoved'));
         },
         error: (error) => {
           this.isUploadingAvatar = false;

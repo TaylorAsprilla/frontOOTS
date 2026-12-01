@@ -1,3 +1,4 @@
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -10,7 +11,7 @@ import { PageTitleComponent } from '../../../../shared/page-title/page-title.com
 @Component({
   selector: 'app-gender-form',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, PageTitleComponent],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, PageTitleComponent, TranslocoModule],
   templateUrl: './gender-form.component.html',
   styleUrl: './gender-form.component.scss',
 })
@@ -18,6 +19,7 @@ export class GenderFormComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly genderService = inject(GenderService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroy$ = new Subject<void>();
@@ -80,7 +82,7 @@ export class GenderFormComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           console.error('Error loading gender:', error);
-          this.notificationService.showError('Error al cargar el género');
+          this.notificationService.showError(this.translocoService.translate('catalogs.loadError'));
           this.isLoading = false;
           this.router.navigate(['/configuration/genders']);
         },
@@ -104,7 +106,7 @@ export class GenderFormComponent implements OnInit, OnDestroy {
 
     request$.pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
-        const message = this.isEditMode ? 'Género actualizado exitosamente' : 'Género creado exitosamente';
+        const message = this.isEditMode ? this.translocoService.translate('catalogs.updated') : this.translocoService.translate('catalogs.created');
         this.notificationService.showSuccess(message);
         this.router.navigate(['/configuration/genders']);
       },
@@ -115,7 +117,7 @@ export class GenderFormComponent implements OnInit, OnDestroy {
         if (error.error?.message) {
           this.notificationService.showError(error.error.message);
         } else {
-          const message = this.isEditMode ? 'Error al actualizar el género' : 'Error al crear el género';
+          const message = this.isEditMode ? this.translocoService.translate('catalogs.saveError') : this.translocoService.translate('catalogs.saveError');
           this.notificationService.showError(message);
         }
         this.isSubmitting = false;

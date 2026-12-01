@@ -1,10 +1,10 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { DocumentType } from '../document-type.interface';
 import { DocumentTypeService } from '../document-type.service';
 import { NotificationService } from 'src/app/core/services/notification.service';
@@ -18,6 +18,7 @@ import Swal from 'sweetalert2';
   styleUrls: ['./document-type-list.component.scss'],
 })
 export class DocumentTypeListComponent implements OnInit, OnDestroy {
+  private readonly translocoService = inject(TranslocoService);
   documentTypes: DocumentType[] = [];
   filteredDocumentTypes: DocumentType[] = [];
   paginatedDocumentTypes: DocumentType[] = [];
@@ -83,7 +84,7 @@ export class DocumentTypeListComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           console.error('Error loading document types:', error);
-          this.notificationService.showError('Error al cargar los tipos de documento');
+          this.notificationService.showError(this.translocoService.translate('catalogs.loadError'));
           this.isLoading = false;
         },
       });
@@ -193,12 +194,12 @@ export class DocumentTypeListComponent implements OnInit, OnDestroy {
           .pipe(takeUntil(this.destroy$))
           .subscribe({
             next: () => {
-              this.notificationService.showSuccess('Tipo de documento eliminado exitosamente');
+              this.notificationService.showSuccess(this.translocoService.translate('catalogs.deleted'));
               this.loadDocumentTypes();
             },
             error: (error) => {
               console.error('Error deleting document type:', error);
-              this.notificationService.showError('Error al eliminar el tipo de documento');
+              this.notificationService.showError(this.translocoService.translate('catalogs.deleteError'));
             },
           });
       }

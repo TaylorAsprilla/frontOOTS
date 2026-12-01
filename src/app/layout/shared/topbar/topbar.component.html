@@ -67,7 +67,7 @@
         </a>
         <div class="dropdown-menu dropdown-menu-end dropdown-lg p-0 noti-dropdown" ngbDropdownMenu>
           <div class="p-3">
-            <input type="text" class="form-control" [placeholder]="'app.search' | transloco" aria-label="Buscar" />
+            <input type="text" class="form-control" [placeholder]="'app.search' | transloco" [attr.aria-label]="'app.search' | transloco" />
           </div>
         </div>
       </li>
@@ -104,7 +104,7 @@
           href="javascript:void(0)"
           aria-expanded="false"
           joyrideStep="avatarMenuStep"
-          title="Tu menú de usuario"
+          [title]="'usersUi.userMenu' | transloco"
           text="Aquí está tu cuenta. Al abrir este menú y elegir «Mi cuenta» llegas a tu perfil. Pulsa «Siguiente» y te llevamos."
           stepPosition="bottom"
         >

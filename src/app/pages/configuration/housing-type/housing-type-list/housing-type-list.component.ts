@@ -1,3 +1,4 @@
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
@@ -12,13 +13,14 @@ import { NotificationService } from '../../../../core/services/notification.serv
 @Component({
   selector: 'app-housing-type-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, NgbPaginationModule, NgbTooltipModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, NgbPaginationModule, NgbTooltipModule, TranslocoModule],
   templateUrl: './housing-type-list.component.html',
   styleUrl: './housing-type-list.component.scss',
 })
 export class HousingTypeListComponent implements OnInit, OnDestroy {
   private readonly housingTypeService = inject(HousingTypeService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly destroy$ = new Subject<void>();
 
@@ -68,7 +70,7 @@ export class HousingTypeListComponent implements OnInit, OnDestroy {
           this.isLoading = false;
         },
         error: () => {
-          this.notificationService.showError('Error al cargar los tipos de vivienda');
+          this.notificationService.showError(this.translocoService.translate('catalogs.loadError'));
           this.isLoading = false;
         },
       });
@@ -146,11 +148,11 @@ export class HousingTypeListComponent implements OnInit, OnDestroy {
           .pipe(takeUntil(this.destroy$))
           .subscribe({
             next: () => {
-              this.notificationService.showSuccess('Estado civil eliminado correctamente');
+              this.notificationService.showSuccess(this.translocoService.translate('catalogs.deleted'));
               this.loadHousingTypees();
             },
             error: () => {
-              this.notificationService.showError('Error al eliminar el Tipo de Vivienda');
+              this.notificationService.showError(this.translocoService.translate('catalogs.deleteError'));
             },
           });
       }

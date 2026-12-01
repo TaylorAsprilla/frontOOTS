@@ -1,3 +1,4 @@
+import { TranslocoModule } from '@ngneat/transloco';
 import { Component, computed, inject, signal } from '@angular/core';
 import { AuthenticationService } from '../../../core/services/auth.service';
 import { AvatarTourService } from '../../../core/services/avatar-tour.service';
@@ -12,6 +13,7 @@ import { ProfileAvatarService } from '../../../core/services/profile-avatar.serv
 @Component({
   selector: 'app-avatar-onboarding',
   standalone: true,
+  imports: [TranslocoModule],
   styles: [
     `
       .tip-icon {
@@ -57,28 +59,28 @@ import { ProfileAvatarService } from '../../../core/services/profile-avatar.serv
           <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden">
             <div class="modal-body px-4 pt-4 pb-3">
               <div class="tip-icon"><i class="mdi mdi-camera"></i></div>
-              <h5 class="text-center fw-bold mb-1" id="avatarTipTitle">¡Bienvenido! Agrega tu foto de perfil</h5>
+              <h5 class="text-center fw-bold mb-1" id="avatarTipTitle">{{ 'usersUi.tipTitle' | transloco }}</h5>
               <p class="text-center text-muted mb-3">
-                Ayuda a tus compañeros a reconocerte. Te guiamos en 3 pasos:
+                {{ 'usersUi.tipIntro' | transloco }}
               </p>
               <div class="tip-step">
                 <span class="tip-num">1</span>
-                <span>Abre el menú con tu nombre, arriba a la derecha, y elige <strong>Mi cuenta</strong>.</span>
+                <span>{{ 'usersUi.tipStep1' | transloco }} <strong>{{ 'usersUi.myAccount' | transloco }}</strong>.</span>
               </div>
               <div class="tip-step">
                 <span class="tip-num">2</span>
-                <span>En tu perfil, pulsa <strong>Cambiar foto</strong>.</span>
+                <span>{{ 'usersUi.tipStep2' | transloco }} <strong>{{ 'usersUi.changePhoto' | transloco }}</strong>.</span>
               </div>
               <div class="tip-step">
                 <span class="tip-num">3</span>
-                <span>Elige una imagen JPG, PNG o WebP: se recorta sola.</span>
+                <span>{{ 'usersUi.tipStep3' | transloco }}</span>
               </div>
-              <p class="text-muted small text-center mt-3 mb-0">Este aviso se muestra una sola vez.</p>
+              <p class="text-muted small text-center mt-3 mb-0">{{ 'usersUi.tipOnce' | transloco }}</p>
             </div>
             <div class="modal-footer border-0 pt-0 justify-content-center">
-              <button type="button" class="btn btn-light rounded-pill px-4" (click)="skip()">Ahora no</button>
+              <button type="button" class="btn btn-light rounded-pill px-4" (click)="skip()">{{ 'usersUi.notNow' | transloco }}</button>
               <button type="button" class="btn btn-primary rounded-pill px-4" (click)="startTour()">
-                <i class="mdi mdi-map-marker-path me-1"></i>Iniciar guía
+                <i class="mdi mdi-map-marker-path me-1"></i>{{ 'usersUi.startGuide' | transloco }}
               </button>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { Component, Input, OnChanges, OnDestroy, SimpleChanges, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -34,12 +35,13 @@ interface QueueItem {
 @Component({
   selector: 'app-case-attachments',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe],
+  imports: [CommonModule, FormsModule, DatePipe, TranslocoModule],
   templateUrl: './case-attachments.component.html',
 })
 export class CaseAttachmentsComponent implements OnChanges, OnDestroy {
   private readonly service = inject(CaseAttachmentService);
   private readonly notifications = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
 
   @Input({ required: true }) caseId!: number;
   @Input({ required: true }) context!: AttachmentContext;
@@ -86,7 +88,7 @@ export class CaseAttachmentsComponent implements OnChanges, OnDestroy {
       },
       error: () => {
         this.isLoading = false;
-        this.notifications.showError('No fue posible cargar los documentos');
+        this.notifications.showError(this.translocoService.translate('caseAttachments.loadError'));
       },
     });
   }
@@ -163,7 +165,7 @@ export class CaseAttachmentsComponent implements OnChanges, OnDestroy {
           } else {
             this.queue = this.queue.filter((queued) => queued !== item);
             this.attachments = [event.done, ...this.attachments];
-            this.notifications.showSuccess('Documento adjuntado correctamente');
+            this.notifications.showSuccess(this.translocoService.translate('caseAttachments.attached'));
           }
         },
         error: (error) => {
@@ -206,7 +208,7 @@ export class CaseAttachmentsComponent implements OnChanges, OnDestroy {
       next: () => {
         this.deletingId = null;
         this.attachments = this.attachments.filter((row) => row.id !== attachment.id);
-        this.notifications.showSuccess('Documento eliminado');
+        this.notifications.showSuccess(this.translocoService.translate('caseAttachments.deleted'));
       },
       error: (error) => {
         this.deletingId = null;

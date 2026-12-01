@@ -1,3 +1,4 @@
+import { TranslocoService } from '@ngneat/transloco';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, throwError, of } from 'rxjs';
@@ -14,6 +15,7 @@ import { ApiResponse, PaginatedUsersResponse, TransferCandidate, UpdateUserReque
 export class UserService {
   private readonly http = inject(HttpClient);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly tokenStorageService = inject(TokenStorageService);
   private readonly apiUrl = `${environment.apiUrl}/users`;
   private readonly apiUrlRegister = `${environment.apiUrl}`;
@@ -147,7 +149,7 @@ export class UserService {
     return this.http.patch<ApiResponse<UserModel>>(`${this.apiUrl}/${id}`, user).pipe(
       map((response) => response.data),
       tap(() => {
-        this.notificationService.showSuccess('Usuario actualizado exitosamente');
+        this.notificationService.showSuccess(this.translocoService.translate('messages.userUpdated'));
       }),
       catchError((error) => this.handleError(error, 'Error al actualizar el usuario')),
     );
@@ -162,7 +164,7 @@ export class UserService {
     return this.http.delete<ApiResponse<void>>(`${this.apiUrl}/${id}`).pipe(
       map(() => void 0),
       tap(() => {
-        this.notificationService.showSuccess('Usuario eliminado exitosamente');
+        this.notificationService.showSuccess(this.translocoService.translate('messages.userDeleted'));
       }),
       catchError((error) => this.handleError(error, 'Error al eliminar el usuario')),
     );
@@ -264,8 +266,9 @@ export class UserService {
     return this.http.patch<ApiResponse<UserModel>>(`${this.apiUrl}/${id}/status`, { isActive }).pipe(
       map((response) => response.data),
       tap(() => {
-        const status = isActive ? 'activado' : 'desactivado';
-        this.notificationService.showSuccess(`Usuario ${status} exitosamente`);
+        this.notificationService.showSuccess(
+          this.translocoService.translate(isActive ? 'messages.userActivated' : 'messages.userDeactivated'),
+        );
       }),
       catchError((error) => this.handleError(error, 'Error al cambiar el estado del usuario')),
     );

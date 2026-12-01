@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { NgxIntlTelInputModule, SearchCountryField, CountryISO, PhoneNumberFormat } from 'ngx-intl-tel-input';
 import { PageTitleComponent } from '../../../shared/page-title/page-title.component';
 import { UserService } from '../../../core/services/user.service';
@@ -30,6 +30,7 @@ export class UserCreateComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly userService = inject(UserService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly languageService = inject(LanguageService);
   private readonly countryService = inject(CountryService);
   private readonly roleService = inject(RoleService);
@@ -264,7 +265,7 @@ export class UserCreateComponent implements OnInit, OnDestroy {
           .subscribe({
             next: () => {
               this.notificationService
-                .showSuccess('Usuario actualizado exitosamente', { title: '¡Éxito!', timer: 2000 })
+                .showSuccess(this.translocoService.translate('usersUi.userUpdated'), { title: this.translocoService.translate('usersUi.successTitle'), timer: 2000 })
                 .then(() => {
                   this.router.navigate(['/users/details']);
                 });
@@ -300,8 +301,8 @@ export class UserCreateComponent implements OnInit, OnDestroy {
           .subscribe({
             next: (user: any) => {
               this.notificationService
-                .showSuccess('Usuario registrado exitosamente', {
-                  title: '¡Éxito!',
+                .showSuccess(this.translocoService.translate('usersUi.userCreated'), {
+                  title: this.translocoService.translate('usersUi.successTitle'),
                   text: user.firstName + ' ' + user.firstLastName + ' ha sido registrado correctamente.',
                   timer: 2000,
                 })
@@ -317,8 +318,8 @@ export class UserCreateComponent implements OnInit, OnDestroy {
       }
     } else {
       this.markFormGroupTouched();
-      this.notificationService.showWarning('Por favor completa todos los campos requeridos correctamente.', {
-        title: 'Formulario incompleto',
+      this.notificationService.showWarning(this.translocoService.translate('usersUi.completeRequired'), {
+        title: this.translocoService.translate('usersUi.incompleteForm'),
         timer: 4000,
       });
     }

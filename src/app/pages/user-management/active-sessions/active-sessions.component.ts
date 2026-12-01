@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { Subject, takeUntil } from 'rxjs';
 
 import { AuthenticationService } from '../../../core/services/auth.service';
@@ -19,6 +19,7 @@ import { ActiveSession } from '../../../core/interfaces/auth.interface';
 export class ActiveSessionsComponent implements OnInit, OnDestroy {
   private readonly authService = inject(AuthenticationService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly destroy$ = new Subject<void>();
 
   sessions: ActiveSession[] = [];
@@ -47,7 +48,7 @@ export class ActiveSessionsComponent implements OnInit, OnDestroy {
         },
         error: () => {
           this.isLoading = false;
-          this.notificationService.showError('Error al cargar las sesiones activas');
+          this.notificationService.showError(this.translocoService.translate('usersUi.sessionsLoadError'));
         },
       });
   }

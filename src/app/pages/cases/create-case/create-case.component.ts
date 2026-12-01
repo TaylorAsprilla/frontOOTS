@@ -22,7 +22,7 @@ import {
   NgbModalModule,
   NgbModalRef,
 } from '@ng-bootstrap/ng-bootstrap';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { Subject, takeUntil, finalize } from 'rxjs';
 
 import { CaseService } from '../../../core/services/case.service';
@@ -83,6 +83,7 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
   private readonly casePdfService = inject(CasePdfService);
   private readonly participantService = inject(ParticipantService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly tokenStorageService = inject(TokenStorageService);
   private readonly identifiedSituationService = inject(IdentifiedSituationService);
   private readonly modalService = inject(NgbModal);
@@ -199,7 +200,7 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
 
   confirmCaseType(): void {
     if (this.selectedCaseType === CaseType.BRIEF_CONSULTATION && !this.briefConsultationReason.trim()) {
-      this.notificationService.showWarning('Indique el motivo de la consulta breve para continuar');
+      this.notificationService.showWarning(this.translocoService.translate('cases.form.briefReasonRequired'));
       return;
     }
     this.caseForm.get('caseType')?.setValue(this.selectedCaseType);
@@ -561,10 +562,10 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
               this.caseForm.disable();
             }
 
-            this.notificationService.showSuccess('Caso cargado correctamente');
+            this.notificationService.showSuccess(this.translocoService.translate('cases.form.caseLoaded'));
           } else {
-            console.error('No se encontraron datos del caso');
-            this.notificationService.showError('No se encontraron datos del caso');
+            console.error(this.translocoService.translate('cases.form.caseNotFound'));
+            this.notificationService.showError(this.translocoService.translate('cases.form.caseNotFound'));
           }
 
           this.isLoadingCase = false;
@@ -932,7 +933,7 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
       this.applyCaseTypeFormState(caseType);
     } catch (error) {
       console.error('Error durante el mapeo de datos:', error);
-      this.notificationService.showError('Error al cargar algunos datos del caso');
+      this.notificationService.showError(this.translocoService.translate('cases.form.caseLoadPartialError'));
     }
   }
 
@@ -960,7 +961,7 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
         },
         error: (error) => {
           console.error('Error loading identified situations:', error);
-          this.notificationService.showError('Error al cargar las situaciones identificadas');
+          this.notificationService.showError(this.translocoService.translate('cases.form.situationsLoadError'));
         },
       });
   }
@@ -1275,7 +1276,7 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
       )
       .subscribe({
         next: (response) => {
-          this.notificationService.showSuccess('Las notas de progreso se guardaron correctamente');
+          this.notificationService.showSuccess(this.translocoService.translate('cases.form.notesSaved'));
           const savedNotes = (response?.data as any)?.progressNotes;
           if (Array.isArray(savedNotes)) {
             savedNotes.forEach((savedNote: any, index: number) => {
@@ -1295,7 +1296,7 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
         },
         error: (error) => {
           console.error('Error al guardar las notas de progreso', error);
-          this.notificationService.showError('No se pudieron guardar las notas de progreso');
+          this.notificationService.showError(this.translocoService.translate('cases.form.notesSaveError'));
         },
       });
   }
@@ -1321,7 +1322,7 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
         const followUpGroup = this.caseForm.get('followUpPlan');
         followUpGroup?.markAllAsTouched();
         if (followUpGroup?.invalid) {
-          this.notificationService.showWarning('Seleccione una opción del plan de seguimiento y complete los campos requeridos antes de continuar.');
+          this.notificationService.showWarning(this.translocoService.translate('cases.form.followUpIncomplete'));
           return;
         }
       }
@@ -1393,7 +1394,7 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
     if (this.isStepValid(this.activeWizardStep)) {
       this.activeWizardStep = Math.min(this.activeWizardStep + 1, 13);
     } else {
-      this.notificationService.showWarning('Por favor complete todos los campos requeridos');
+      this.notificationService.showWarning(this.translocoService.translate('cases.form.completeRequired'));
     }
   }
 
@@ -1453,7 +1454,7 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
 
   private submitForm(): void {
     if (this.caseForm.invalid) {
-      this.notificationService.showError('Por favor complete todos los campos requeridos');
+      this.notificationService.showError(this.translocoService.translate('cases.form.completeRequired'));
       return;
     }
 
@@ -1602,7 +1603,7 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
     if (!this.caseId) return;
     const noteId = noteControl.get('id')?.value;
     if (!noteId) {
-      this.notificationService.showInfo('Guarde la nota de progreso antes de generar el PDF.');
+      this.notificationService.showInfo(this.translocoService.translate('cases.form.saveNoteBeforePdf'));
       return;
     }
     const key = String(noteId);
@@ -1624,7 +1625,7 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
     if (!this.caseId) return;
     const noteId = noteControl.get('id')?.value;
     if (!noteId) {
-      this.notificationService.showInfo('Guarde la nota de progreso antes de generar el PDF.');
+      this.notificationService.showInfo(this.translocoService.translate('cases.form.saveNoteBeforePdf'));
       return;
     }
     const key = String(noteId);
@@ -1667,7 +1668,7 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
             next: () => {
               this.isCaseClosed = true;
               this.caseForm.disable();
-              this.notificationService.showSuccess('El proceso de ayuda ha sido culminado. El caso está cerrado.');
+              this.notificationService.showSuccess(this.translocoService.translate('cases.form.caseClosed'));
               // Redirigir a la lista de casos
               setTimeout(() => {
                 this.router.navigate(['/cases']);
@@ -1699,7 +1700,7 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
                     next: () => {
                       this.isCaseClosed = true;
                       this.caseForm.disable();
-                      this.notificationService.showSuccess('El caso ha sido actualizado y cerrado exitosamente.');
+                      this.notificationService.showSuccess(this.translocoService.translate('cases.form.caseUpdatedClosed'));
                       // Redirigir a la lista de casos
                       setTimeout(() => {
                         this.router.navigate(['/cases']);
@@ -1720,7 +1721,7 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
     if (!livesAlone) {
       const familyMembersValid = this.caseForm.get('familyMembers')?.valid;
       if (!familyMembersValid) {
-        this.notificationService.showWarning('Por favor complete la composición familiar antes de continuar');
+        this.notificationService.showWarning(this.translocoService.translate('cases.form.familyRequired'));
         return;
       }
     }

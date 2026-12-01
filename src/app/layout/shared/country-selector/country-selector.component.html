@@ -6,7 +6,7 @@
     </button>
 
     <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu aria-labelledby="countryDropdown">
-        <h6 class="dropdown-header">Seleccionar País</h6>
+        <h6 class="dropdown-header">{{ 'messages.selectCountry' | transloco }}</h6>
 
         <a *ngFor="let country of availableCountries" class="dropdown-item"
             [class.active]="country.code === currentCountry?.code" (click)="selectCountry(country.code)"

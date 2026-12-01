@@ -1,3 +1,4 @@
+import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -5,7 +6,7 @@ import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
 @Component({
   selector: 'app-case-discussion-family-table',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoModule],
   templateUrl: './case-discussion-family-table.component.html',
   styleUrls: ['./case-discussion-family-table.component.scss'],
 })

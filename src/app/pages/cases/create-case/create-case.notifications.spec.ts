@@ -33,9 +33,8 @@ describe('Case follow-up validation notifications', () => {
 
     component.goToNextStep();
 
-    expect(notifications.showWarning).toHaveBeenCalledOnceWith(
-      'Seleccione una opción del plan de seguimiento y complete los campos requeridos antes de continuar.',
-    );
+    // El aviso sale traducido; sin traducciones cargadas, Transloco devuelve la clave
+    expect(notifications.showWarning).toHaveBeenCalledOnceWith('cases.form.followUpIncomplete');
     expect(component.caseForm.get('followUpPlan.selectedOption')?.touched).toBeTrue();
     expect(component.activeWizardStep).toBe(6);
     expect(cases.updateCase).not.toHaveBeenCalled();

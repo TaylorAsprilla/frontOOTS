@@ -1,3 +1,4 @@
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -10,7 +11,7 @@ import { PageTitleComponent } from '../../../../shared/page-title/page-title.com
 @Component({
   selector: 'app-identified-situation-form',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, PageTitleComponent],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, PageTitleComponent, TranslocoModule],
   templateUrl: './identified-situation-form.component.html',
   styleUrl: './identified-situation-form.component.scss',
 })
@@ -18,6 +19,7 @@ export class IdentifiedSituationFormComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly identifiedSituationService = inject(IdentifiedSituationService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroy$ = new Subject<void>();
@@ -78,7 +80,7 @@ export class IdentifiedSituationFormComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           console.error('Error loading identified situation:', error);
-          this.notificationService.showError('Error al cargar la situación identificada');
+          this.notificationService.showError(this.translocoService.translate('catalogs.loadError'));
           this.isLoading = false;
           this.router.navigate(['/configuration/identified-situations']);
         },
@@ -102,7 +104,7 @@ export class IdentifiedSituationFormComponent implements OnInit, OnDestroy {
 
     request$.pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
-        const message = this.isEditMode ? 'Situación actualizada exitosamente' : 'Situación creada exitosamente';
+        const message = this.isEditMode ? this.translocoService.translate('catalogs.updated') : this.translocoService.translate('catalogs.created');
         this.notificationService.showSuccess(message);
         this.router.navigate(['/configuration/identified-situations']);
       },
@@ -113,7 +115,7 @@ export class IdentifiedSituationFormComponent implements OnInit, OnDestroy {
         if (error.error?.message) {
           this.notificationService.showError(error.error.message);
         } else {
-          const message = this.isEditMode ? 'Error al actualizar la situación' : 'Error al crear la situación';
+          const message = this.isEditMode ? this.translocoService.translate('catalogs.saveError') : this.translocoService.translate('catalogs.saveError');
           this.notificationService.showError(message);
         }
         this.isSubmitting = false;

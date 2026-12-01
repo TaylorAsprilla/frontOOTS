@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { NgbPaginationModule, NgbModal, NgbModalRef, NgbModalModule } from '@ng-bootstrap/ng-bootstrap';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { PageTitleComponent } from 'src/app/shared/page-title/page-title.component';
 import { MemberInfoComponent } from 'src/app/apps/member-info/member-info.component';
 import { UserInfoInterface } from 'src/app/core/interfaces/user.interface';
@@ -157,6 +157,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
   // Inyección de dependencias usando inject()
   private readonly userService = inject(UserService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private destroy$ = new Subject<void>();
 
   pageTitle: BreadcrumbItem[] = [];
@@ -221,8 +222,8 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
           this.totalUsers = this.allUsers.length;
 
           if (users.length > 0) {
-            this.notificationService.showSuccess(`${users.length} usuarios cargados exitosamente`, {
-              title: 'Directorio actualizado',
+            this.notificationService.showSuccess(this.translocoService.translate('usersUi.usersLoaded', { count: users.length }), {
+              title: this.translocoService.translate('usersUi.directoryUpdated'),
               timer: 2000,
             });
           }
@@ -232,8 +233,8 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
           this.error = true;
           console.error('Error loading users:', error);
 
-          this.notificationService.showError('No se pudieron cargar los usuarios del servidor', {
-            title: 'Error de conexión',
+          this.notificationService.showError(this.translocoService.translate('usersUi.usersLoadError'), {
+            title: this.translocoService.translate('usersUi.connectionErrorTitle'),
             timer: 0,
             showConfirmButton: true,
           });

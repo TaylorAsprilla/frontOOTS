@@ -1,3 +1,4 @@
+import { TranslocoModule } from '@ngneat/transloco';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
@@ -6,7 +7,7 @@ import { CountryService, CountryCode, CountryConfig } from 'src/app/core/service
 @Component({
   selector: 'app-country-selector',
   standalone: true,
-  imports: [CommonModule, NgbDropdownModule],
+  imports: [CommonModule, NgbDropdownModule, TranslocoModule],
   templateUrl: './country-selector.component.html',
   styleUrls: ['./country-selector.component.scss'],
 })

@@ -1,3 +1,4 @@
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
@@ -8,7 +9,7 @@ import { NotificationService } from '../../../../core/services/notification.serv
 @Component({
   selector: 'app-income-level-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslocoModule],
   templateUrl: './income-level-form.component.html',
   styleUrl: './income-level-form.component.scss',
 })
@@ -16,6 +17,7 @@ export class IncomeLevelFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly incomeLevelService = inject(IncomeLevelService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -53,7 +55,7 @@ export class IncomeLevelFormComponent implements OnInit {
         this.isLoading = false;
       },
       error: () => {
-        this.notificationService.showError('Error al cargar el Nivel de Ingresos');
+        this.notificationService.showError(this.translocoService.translate('catalogs.loadError'));
         this.router.navigate(['/configuration/income-level']);
         this.isLoading = false;
       },
@@ -76,12 +78,12 @@ export class IncomeLevelFormComponent implements OnInit {
     request.subscribe({
       next: () => {
         this.notificationService.showSuccess(
-          this.isEditMode ? 'Estado civil actualizado correctamente' : 'Estado civil creado correctamente'
+          this.isEditMode ? this.translocoService.translate('catalogs.updated') : this.translocoService.translate('catalogs.created')
         );
         this.router.navigate(['/configuration/income-level']);
       },
       error: () => {
-        this.notificationService.showError('Error al guardar el Nivel de Ingresos');
+        this.notificationService.showError(this.translocoService.translate('catalogs.saveError'));
         this.isSubmitting = false;
       },
     });

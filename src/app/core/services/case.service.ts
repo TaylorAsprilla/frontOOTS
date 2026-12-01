@@ -1,3 +1,4 @@
+import { TranslocoService } from '@ngneat/transloco';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject, throwError } from 'rxjs';
@@ -30,6 +31,7 @@ export class CaseService {
   private readonly http = inject(HttpClient);
   private readonly tokenStorageService = inject(TokenStorageService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
 
   private readonly apiUrl = `${environment.apiUrl}/cases`;
 
@@ -175,7 +177,7 @@ export class CaseService {
     return this.http.post<CaseResponse>(this.apiUrl, caseData, { headers: this.getHeaders() }).pipe(
       tap((response) => {
         this.loadingSubject.next(false);
-        this.notificationService.showSuccess('Caso creado exitosamente');
+        this.notificationService.showSuccess(this.translocoService.translate('messages.caseCreated'));
 
         // Update the cases list
         const currentCases = this.casesSubject.value;
@@ -198,7 +200,7 @@ export class CaseService {
     return this.http.patch<CaseResponse>(`${this.apiUrl}/${id}`, caseData, { headers: this.getHeaders() }).pipe(
       tap((response) => {
         this.loadingSubject.next(false);
-        this.notificationService.showSuccess('Caso actualizado exitosamente');
+        this.notificationService.showSuccess(this.translocoService.translate('messages.caseUpdated'));
 
         // Update the cases list
         const currentCases = this.casesSubject.value;
@@ -238,7 +240,7 @@ export class CaseService {
       .patch<CaseResponse>(`${this.apiUrl}/${id}/close`, closingNote, { headers: this.getHeaders() })
       .pipe(
         tap(() => {
-          this.notificationService.showSuccess('Caso cerrado exitosamente');
+          this.notificationService.showSuccess(this.translocoService.translate('messages.caseClosed'));
         }),
         catchError((error) => {
           this.notificationService.showError(error.error?.message || 'Error al cerrar el caso');
@@ -254,7 +256,7 @@ export class CaseService {
   transferCase(id: number, dto: TransferCaseDto): Observable<unknown> {
     return this.http.patch<unknown>(`${this.apiUrl}/${id}/transfer`, dto, { headers: this.getHeaders() }).pipe(
       tap(() => {
-        this.notificationService.showSuccess('Transferencia solicitada; el profesional que tiene el caso debe elaborar el informe');
+        this.notificationService.showSuccess(this.translocoService.translate('messages.transferRequested'));
       }),
       catchError((error) => {
         this.notificationService.showError(error.error?.message || 'Error al solicitar la transferencia');
@@ -281,7 +283,7 @@ export class CaseService {
     return this.http
       .patch<unknown>(`${this.apiUrl}/${caseId}/transfers/${transferId}/report`, dto, { headers: this.getHeaders() })
       .pipe(
-        tap(() => this.notificationService.showSuccess('Informe enviado a supervisión para su aprobación')),
+        tap(() => this.notificationService.showSuccess(this.translocoService.translate('messages.reportSent'))),
         catchError((error) => {
           this.notificationService.showError(error.error?.message || 'Error al enviar el informe de transferencia');
           return throwError(() => error);
@@ -306,7 +308,7 @@ export class CaseService {
     return this.http
       .patch<unknown>(`${this.apiUrl}/${caseId}/transfers/${transferId}/approve`, { reviewNote }, { headers: this.getHeaders() })
       .pipe(
-        tap(() => this.notificationService.showSuccess('Transferencia aprobada; el caso fue reasignado')),
+        tap(() => this.notificationService.showSuccess(this.translocoService.translate('messages.transferApproved'))),
         catchError((error) => {
           this.notificationService.showError(error.error?.message || 'Error al aprobar la transferencia');
           return throwError(() => error);
@@ -318,7 +320,7 @@ export class CaseService {
     return this.http
       .patch<unknown>(`${this.apiUrl}/${caseId}/transfers/${transferId}/reject`, { reviewNote }, { headers: this.getHeaders() })
       .pipe(
-        tap(() => this.notificationService.showSuccess('Transferencia rechazada')),
+        tap(() => this.notificationService.showSuccess(this.translocoService.translate('messages.transferRejected'))),
         catchError((error) => {
           this.notificationService.showError(error.error?.message || 'Error al rechazar la transferencia');
           return throwError(() => error);
@@ -363,7 +365,7 @@ export class CaseService {
   deleteCase(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() }).pipe(
       tap(() => {
-        this.notificationService.showSuccess('Caso eliminado exitosamente');
+        this.notificationService.showSuccess(this.translocoService.translate('messages.caseDeleted'));
 
         // Update the cases list
         const currentCases = this.casesSubject.value;

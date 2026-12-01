@@ -20,7 +20,7 @@
       }"
     ></i>
     {{ notification.message }}
-    <button type="button" class="btn-close" (click)="removeNotification(i)" aria-label="Close"></button>
+    <button type="button" class="btn-close" (click)="removeNotification(i)" [attr.aria-label]="'app.close' | transloco"></button>
   </div>
   }
 </div>

@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { Subject, takeUntil } from 'rxjs';
 
 import { CaseService } from '../../../core/services/case.service';
@@ -15,12 +16,13 @@ import { LocalizedDatePipe } from '../../../core/pipes/localized-date.pipe';
 @Component({
   selector: 'app-transfer-approvals',
   standalone: true,
-  imports: [CommonModule, FormsModule, LocalizedDatePipe],
+  imports: [CommonModule, FormsModule, LocalizedDatePipe, TranslocoModule],
   templateUrl: './transfer-approvals.component.html',
 })
 export class TransferApprovalsComponent implements OnInit, OnDestroy {
   private readonly caseService = inject(CaseService);
   private readonly notificationService = inject(NotificationService);
+  private readonly transloco = inject(TranslocoService);
   private readonly destroy$ = new Subject<void>();
 
   transfers: CaseTransfer[] = [];
@@ -69,7 +71,7 @@ export class TransferApprovalsComponent implements OnInit, OnDestroy {
     if (this.busyId !== null) return;
     const note = this.notes[transfer.id]?.trim();
     if (!note) {
-      this.notificationService.showWarning('Indique el motivo del rechazo en la observación');
+      this.notificationService.showWarning(this.transloco.translate('transfers.approvals.rejectNoteRequired'));
       return;
     }
     this.busyId = transfer.id;
@@ -95,7 +97,7 @@ export class TransferApprovalsComponent implements OnInit, OnDestroy {
           anchor.click();
           URL.revokeObjectURL(url);
         },
-        error: () => this.notificationService.showError('No fue posible descargar el informe en PDF'),
+        error: () => this.notificationService.showError(this.transloco.translate('transfers.pdfError')),
       });
   }
 

@@ -227,33 +227,40 @@
   color: var(--ct-secondary-color, #adb5bd);
 }
 
-// Citas vencidas: siempre con letra blanca sobre rojo
-.my-day-overdue {
-  padding: 0.6rem 0.75rem;
-  border-radius: 0.75rem;
-  background: var(--ct-danger, #f1556c);
+// Citas vencidas: tono pizarra, sobrio (sin rojo). La etiqueta va en blanco.
+$my-day-overdue: #64748b;
+
+.my-day-badge-overdue {
+  background: $my-day-overdue;
   color: #fff;
 }
 
+.my-day-overdue {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgba($my-day-overdue, 0.25);
+  border-left: 4px solid $my-day-overdue;
+  border-radius: 0.75rem;
+  background: rgba($my-day-overdue, 0.09);
+}
+
 .my-day-overdue-title {
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.45rem;
   font-weight: 700;
-  color: #fff;
+  color: $my-day-overdue;
 }
 
 .my-day-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.2rem 0.55rem;
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  padding: 0.2rem 0.6rem;
+  border: 1px solid rgba($my-day-overdue, 0.35);
   border-radius: 999px;
+  background: var(--ct-card-bg, #fff);
   font-size: 0.8rem;
-  color: #fff;
 
-  a,
   .my-day-note {
-    color: #fff;
+    color: $my-day-overdue;
   }
 }
 

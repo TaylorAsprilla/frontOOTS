@@ -28,13 +28,13 @@
             </span>
           </div>
 
-          <button type="button" class="btn btn-blue btn-sm" (click)="applyDateFilter()" title="Aplicar filtro por mes">
-            <i class="mdi mdi-filter-variant me-1"></i>Filtrar
+          <button type="button" class="btn btn-blue btn-sm" (click)="applyDateFilter()" [title]="'dashboard.filter.applyTitle' | transloco">
+            <i class="mdi mdi-filter-variant me-1"></i>{{ 'dashboard.filter.apply' | transloco }}
           </button>
 
           @if (isFiltered) {
-            <button type="button" class="btn btn-sm btn-warning" (click)="resetDateFilter()" title="Limpiar filtro">
-              <i class="mdi mdi-close me-1"></i>Limpiar
+            <button type="button" class="btn btn-sm btn-warning" (click)="resetDateFilter()" [title]="'dashboard.filter.clearTitle' | transloco">
+              <i class="mdi mdi-close me-1"></i>{{ 'dashboard.filter.clear' | transloco }}
             </button>
           }
         </form>
@@ -71,10 +71,13 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <h4 class="header-title mb-0"><i class="mdi mdi-calendar-check-outline me-1"></i>{{ 'myDay.title' | transloco }}</h4>
           <div class="d-flex flex-wrap align-items-center gap-2">
-            <span class="badge bg-danger text-white">{{ 'myDay.level.overdue' | transloco }}</span>
+            <span class="badge my-day-badge-overdue">{{ 'myDay.level.overdue' | transloco }}</span>
             <span class="badge bg-warning text-dark">{{ 'myDay.level.today' | transloco }}</span>
             <span class="badge bg-info text-white">{{ 'myDay.level.upcoming' | transloco }}</span>
-            <a [routerLink]="['/cases/agenda']" class="btn btn-sm btn-outline-primary ms-1">
+            <button type="button" class="btn btn-sm btn-primary ms-1" (click)="openAppointment()" data-testid="my-day-schedule">
+              <i class="mdi mdi-calendar-plus me-1"></i>{{ 'appointment.title' | transloco }}
+            </button>
+            <a [routerLink]="['/cases/agenda']" class="btn btn-sm btn-outline-primary">
               <i class="mdi mdi-calendar-month-outline me-1"></i>{{ 'myDay.openAgenda' | transloco }}
             </a>
           </div>
@@ -91,17 +94,20 @@
           <!-- Citas vencidas -->
           @if (overdueAppointments.length > 0) {
             <div class="my-day-overdue mb-3" data-testid="my-day-overdue">
-              <div class="my-day-overdue-title text-white">
-                <i class="mdi mdi-alert-circle-outline me-1"></i>{{ 'myDay.overdueTitle' | transloco: { count: overdueAppointments.length } }}
+              <div class="my-day-overdue-title">
+                <i class="mdi mdi-clock-alert-outline me-1"></i>{{ 'myDay.overdueTitle' | transloco: { count: overdueAppointments.length } }}
               </div>
               <div class="d-flex flex-wrap gap-2">
                 @for (item of overdueAppointments; track item.id) {
-                  <span class="my-day-chip text-white" data-testid="my-day-appointment">
-                    <a [routerLink]="['/cases/detail', item.caseId]" class="text-white text-decoration-none">
+                  <span class="my-day-chip" data-testid="my-day-appointment">
+                    <a [routerLink]="['/cases/detail', item.caseId]" class="text-reset text-decoration-none">
                       <strong>{{ item.participant.name }}</strong>
                       <span class="ms-1">{{ asLocalDate(item.date) | localizedDate }}</span>
                     </a>
-                    <button type="button" class="my-day-note text-white" (click)="openQuickNote(item)" [title]="'quickNote.title' | transloco">
+                    <button type="button" class="my-day-note" (click)="openAppointment(item)" [title]="'appointment.titleEdit' | transloco">
+                      <i class="mdi mdi-calendar-edit"></i>
+                    </button>
+                    <button type="button" class="my-day-note" (click)="openQuickNote(item)" [title]="'quickNote.title' | transloco">
                       <i class="mdi mdi-note-plus-outline"></i>
                     </button>
                   </span>

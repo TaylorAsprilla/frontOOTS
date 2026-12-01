@@ -4,22 +4,22 @@
             <div class="card">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="card-title mb-0">Estados Civiles</h4>
+                        <h4 class="card-title mb-0">{{ 'maritalStatus.title' | transloco }}</h4>
                         <button class="btn btn-primary" routerLink="create">
-                            <i class="mdi mdi-plus me-1"></i>Nuevo Estado Civil
+                            <i class="mdi mdi-plus me-1"></i>{{ 'maritalStatus.createNew' | transloco }}
                         </button>
                     </div>
 
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <input type="text" class="form-control" [formControl]="searchControl"
-                                placeholder="Buscar estados civiles..." />
+                                [placeholder]="'maritalStatus.searchPlaceholder' | transloco" />
                         </div>
                         <div class="col-md-6">
                             <select class="form-select" (change)="onStatusFilterChange($any($event.target).value)">
-                                <option value="all">Todos</option>
-                                <option value="active">Activos</option>
-                                <option value="inactive">Inactivos</option>
+                                <option value="all">{{ 'app.all' | transloco }}</option>
+                                <option value="active">{{ 'maritalStatus.filterActive' | transloco }}</option>
+                                <option value="inactive">{{ 'maritalStatus.filterInactive' | transloco }}</option>
                             </select>
                         </div>
                     </div>
@@ -27,7 +27,7 @@
                     @if (isLoading) {
                     <div class="text-center py-5">
                         <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Cargando...</span>
+                            <span class="visually-hidden">{{ 'common.loading' | transloco }}</span>
                         </div>
                     </div>
                     }
@@ -38,20 +38,20 @@
                             <thead>
                                 <tr>
                                     <th (click)="onSortChange('name')" style="cursor: pointer">
-                                        Nombre
+                                        {{ 'maritalStatus.name' | transloco }}
                                         @if (sortColumn === 'name') {
                                         <i class="mdi" [class.mdi-arrow-up]="sortDirection === 'asc'"
                                             [class.mdi-arrow-down]="sortDirection === 'desc'"></i>
                                         }
                                     </th>
                                     <th (click)="onSortChange('isActive')" style="cursor: pointer">
-                                        Estado
+                                        {{ 'maritalStatus.status' | transloco }}
                                         @if (sortColumn === 'isActive') {
                                         <i class="mdi" [class.mdi-arrow-up]="sortDirection === 'asc'"
                                             [class.mdi-arrow-down]="sortDirection === 'desc'"></i>
                                         }
                                     </th>
-                                    <th>Acciones</th>
+                                    <th>{{ 'maritalStatus.actions' | transloco }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -66,11 +66,11 @@
                                     </td>
                                     <td>
                                         <button class="btn btn-sm btn-info me-1"
-                                            [routerLink]="['edit', maritalStatus.id]" ngbTooltip="Editar">
+                                            [routerLink]="['edit', maritalStatus.id]" [ngbTooltip]="'app.edit' | transloco">
                                             <i class="mdi mdi-pencil"></i>
                                         </button>
                                         <button class="btn btn-sm btn-danger"
-                                            (click)="deleteMaritalStatus(maritalStatus)" ngbTooltip="Eliminar">
+                                            (click)="deleteMaritalStatus(maritalStatus)" [ngbTooltip]="'app.delete' | transloco">
                                             <i class="mdi mdi-delete"></i>
                                         </button>
                                     </td>
@@ -81,7 +81,7 @@
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center mt-3">
-                        <div>Mostrando {{ paginatedMaritalStatuses.length }} de {{ totalItems }} registros</div>
+                        <div>{{ 'maritalStatus.showing' | transloco }} {{ paginatedMaritalStatuses.length }} {{ 'maritalStatus.of' | transloco }} {{ totalItems }} {{ 'catalogs.records' | transloco }}</div>
                         <ngb-pagination [(page)]="currentPage" [pageSize]="pageSize" [collectionSize]="totalItems"
                             (pageChange)="onPageChange($event)" [maxSize]="5" [rotate]="true"
                             [boundaryLinks]="true"></ngb-pagination>
@@ -91,7 +91,7 @@
                     @if (!isLoading && paginatedMaritalStatuses.length === 0) {
                     <div class="text-center py-5">
                         <i class="mdi mdi-ring display-1 text-muted"></i>
-                        <p class="text-muted mt-2">No se encontraron estados civiles</p>
+                        <p class="text-muted mt-2">{{ 'maritalStatus.noResults' | transloco }}</p>
                     </div>
                     }
                 </div>

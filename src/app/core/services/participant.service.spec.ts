@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { environment } from '../../../environments/environment';
@@ -33,6 +34,22 @@ describe('ParticipantService update payload', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [
+        // Los avisos del servicio salen traducidos: se cargan los textos en español que se comprueban
+        TranslocoTestingModule.forRoot({
+          langs: {
+            es: {
+              messages: {
+                participantLoadError:
+                  'No se pudo cargar la información del participante. Verifique su conexión y vuelva a intentarlo.',
+                participantDeleted: 'Participante eliminado correctamente.',
+              },
+            },
+          },
+          translocoConfig: { availableLangs: ['es'], defaultLang: 'es' },
+          preloadLangs: true,
+        }),
+      ],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),

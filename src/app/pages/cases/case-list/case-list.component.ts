@@ -16,6 +16,7 @@ import { CaseStatus, CaseType } from '../../../core/interfaces/case.interface';
 import { MyWorkService } from '../../../core/services/my-work.service';
 import { downloadCsv, toCsv } from '../../../core/utils/csv-export';
 import { QuickNoteModalComponent } from '../../../shared/components/quick-note-modal/quick-note-modal.component';
+import { AppointmentModalComponent } from '../../../shared/components/appointment-modal/appointment-modal.component';
 import { LocalizedDatePipe } from '../../../core/pipes/localized-date.pipe';
 import { RoleService } from '../../../core/services/role.service';
 import { CountryService } from '../../../core/services/country.service';
@@ -202,6 +203,28 @@ export class CaseListComponent implements OnInit, OnDestroy {
     ref.result.then(
       (saved) => {
         if (saved) this.loadCases();
+      },
+      () => undefined,
+    );
+  }
+
+  /** Agendar cita: mismo permiso que la nota rápida, salvo en consultas breves (no tienen seguimiento) */
+  canSchedule(caseItem: { status: string; caseType?: CaseType; assignedToId?: number | null; createdById?: number | null }): boolean {
+    return this.canAddNote(caseItem) && !this.isBriefConsultation(caseItem);
+  }
+
+  /** Agenda, cambia o quita la próxima cita de seguimiento del caso */
+  openAppointment(caseItem: any): void {
+    const plans: any[] = caseItem.followUpPlans ?? [];
+    const current = [...plans].reverse().find((p) => p.orientationAppointment && p.appointmentDate);
+    const ref = this.modalService.open(AppointmentModalComponent, { backdrop: 'static' });
+    ref.componentInstance.caseId = caseItem.id;
+    ref.componentInstance.caseLabel = `${this.getParticipantName(caseItem)} · ${caseItem.caseNumber || '#' + caseItem.id}`;
+    ref.componentInstance.date = current?.appointmentDate ? String(current.appointmentDate).slice(0, 10) : null;
+    ref.componentInstance.time = current?.appointmentTime ? String(current.appointmentTime).slice(0, 5) : null;
+    ref.result.then(
+      (changed) => {
+        if (changed) this.loadCases();
       },
       () => undefined,
     );

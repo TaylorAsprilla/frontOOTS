@@ -1,3 +1,4 @@
+import { TranslocoModule } from '@ngneat/transloco';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthenticationService } from 'src/app/core/services/auth.service';
@@ -9,7 +10,7 @@ import { DefaultLayoutComponent } from 'src/app/shared/ui/default-layout/default
   selector: 'app-auth-logout',
   templateUrl: './logout.component.html',
   styleUrls: ['./logout.component.scss'],
-  imports: [CommonModule, RouterModule, DefaultLayoutComponent],
+  imports: [CommonModule, RouterModule, DefaultLayoutComponent, TranslocoModule],
   standalone: true,
 })
 export class LogoutComponent implements OnInit {

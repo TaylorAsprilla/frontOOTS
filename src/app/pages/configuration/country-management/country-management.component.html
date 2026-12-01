@@ -1,10 +1,10 @@
 <div class="container mt-4">
-  <h2>Gestión de Países</h2>
+  <h2>{{ 'catalogs.countriesTitle' | transloco }}</h2>
 
   <form [formGroup]="countryForm" (ngSubmit)="submit()" class="mb-4">
     <div class="row g-2 align-items-end">
       <div class="col-md-5">
-        <label for="name" class="form-label">Nombre</label>
+        <label for="name" class="form-label">{{ 'catalogs.name' | transloco }}</label>
         <input
           id="name"
           formControlName="name"
@@ -12,11 +12,11 @@
           [class.is-invalid]="countryForm.get('name')?.invalid && countryForm.get('name')?.touched"
         />
         @if (countryForm.get('name')?.invalid && countryForm.get('name')?.touched) {
-          <div class="invalid-feedback">El nombre es obligatorio</div>
+          <div class="invalid-feedback">{{ 'catalogs.nameRequired' | transloco }}</div>
         }
       </div>
       <div class="col-md-5">
-        <label for="code" class="form-label">Código</label>
+        <label for="code" class="form-label">{{ 'catalogs.code' | transloco }}</label>
         <input
           id="code"
           formControlName="code"
@@ -24,7 +24,7 @@
           [class.is-invalid]="countryForm.get('code')?.invalid && countryForm.get('code')?.touched"
         />
         @if (countryForm.get('code')?.invalid && countryForm.get('code')?.touched) {
-          <div class="invalid-feedback">El código es obligatorio</div>
+          <div class="invalid-feedback">{{ 'catalogs.codeRequired' | transloco }}</div>
         }
       </div>
       <div class="col-md-2">
@@ -35,13 +35,13 @@
     </div>
     @if (editingCountry) {
       <div class="mt-2">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="cancelEdit()">Cancelar edición</button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="cancelEdit()">{{ 'catalogs.cancelEdit' | transloco }}</button>
       </div>
     }
   </form>
 
   @if (loading) {
-    <div class="alert alert-info">Cargando...</div>
+    <div class="alert alert-info">{{ 'common.loading' | transloco }}</div>
   }
   @if (error) {
     <div class="alert alert-danger">{{ error }}</div>
@@ -50,9 +50,9 @@
   <table class="table table-bordered table-hover mt-3">
     <thead>
       <tr>
-        <th>Nombre</th>
-        <th>Código</th>
-        <th>Acciones</th>
+        <th>{{ 'catalogs.name' | transloco }}</th>
+        <th>{{ 'catalogs.code' | transloco }}</th>
+        <th>{{ 'app.actions' | transloco }}</th>
       </tr>
     </thead>
     <tbody>
@@ -61,7 +61,7 @@
           <td>{{ country.name }}</td>
           <td>{{ country.code }}</td>
           <td>
-            <button class="btn btn-sm btn-warning me-2" (click)="edit(country)">Editar</button>
+            <button class="btn btn-sm btn-warning me-2" (click)="edit(country)">{{ 'app.edit' | transloco }}</button>
           </td>
         </tr>
       }

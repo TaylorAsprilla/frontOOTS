@@ -14,6 +14,7 @@ import { RevenueHistory, UserBalance } from './dashboard-one.model';
 import { REVENUEHISTORYDATA, USERBALANCEDATA } from './data';
 import { MyAppointment, MyDay, MyStats, MyWorkService, localDay } from 'src/app/core/services/my-work.service';
 import { QuickNoteModalComponent } from 'src/app/shared/components/quick-note-modal/quick-note-modal.component';
+import { AppointmentModalComponent } from 'src/app/shared/components/appointment-modal/appointment-modal.component';
 import { Subject, takeUntil } from 'rxjs';
 
 /**
@@ -233,6 +234,26 @@ export class DashboardOneComponent implements OnInit, OnDestroy {
   /** Etiqueta de una cita en el calendario: hora (si tiene) y participante */
   appointmentLabel(appointment: MyAppointment): string {
     return `${appointment.participant.name} · ${appointment.caseNumber || '#' + appointment.caseId}`;
+  }
+
+  /** Agendar una cita (o cambiar la de una cita ya mostrada) desde "Mi día" */
+  openAppointment(item?: MyAppointment): void {
+    const ref = this.modalService.open(AppointmentModalComponent, { backdrop: 'static' });
+    if (item) {
+      ref.componentInstance.caseId = item.caseId;
+      ref.componentInstance.caseLabel = this.appointmentLabel(item);
+      ref.componentInstance.date = item.date;
+      ref.componentInstance.time = item.time;
+    }
+    ref.result.then(
+      (changed) => {
+        if (changed) {
+          this.loadMyDay();
+          this.loadDashboardData();
+        }
+      },
+      () => undefined,
+    );
   }
 
   /** Nota de progreso rápida desde "Mi día" */

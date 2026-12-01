@@ -1,3 +1,4 @@
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
@@ -13,13 +14,14 @@ import { PageTitleComponent } from '../../../../shared/page-title/page-title.com
 @Component({
   selector: 'app-gender-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, NgbPaginationModule, NgbTooltipModule, PageTitleComponent],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, NgbPaginationModule, NgbTooltipModule, PageTitleComponent, TranslocoModule],
   templateUrl: './gender-list.component.html',
   styleUrl: './gender-list.component.scss',
 })
 export class GenderListComponent implements OnInit, OnDestroy {
   private readonly genderService = inject(GenderService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly destroy$ = new Subject<void>();
 
@@ -93,7 +95,7 @@ export class GenderListComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           console.error('Error loading genders:', error);
-          this.notificationService.showError('Error al cargar los géneros');
+          this.notificationService.showError(this.translocoService.translate('catalogs.loadError'));
           this.isLoading = false;
         },
       });
@@ -182,12 +184,12 @@ export class GenderListComponent implements OnInit, OnDestroy {
           .pipe(takeUntil(this.destroy$))
           .subscribe({
             next: () => {
-              this.notificationService.showSuccess('Género eliminado exitosamente');
+              this.notificationService.showSuccess(this.translocoService.translate('catalogs.deleted'));
               this.loadGenders();
             },
             error: (error) => {
               console.error('Error deleting gender:', error);
-              this.notificationService.showError('Error al eliminar el género');
+              this.notificationService.showError(this.translocoService.translate('catalogs.deleteError'));
             },
           });
       }

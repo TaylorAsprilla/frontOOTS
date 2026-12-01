@@ -205,7 +205,7 @@
                               [routerLink]="['/cases/supervision']"
                               [queryParams]="{ caseId: caseItem.id }"
                               class="btn btn-sm btn-light btn-icon"
-                              ngbTooltip="Revisar expediente"
+                              [ngbTooltip]="'cases.reviewFile' | transloco"
                               placement="top"
                             >
                               <i class="mdi mdi-clipboard-check-outline text-success"></i>
@@ -221,6 +221,18 @@
                               data-testid="quick-note"
                             >
                               <i class="mdi mdi-note-plus-outline text-success"></i>
+                            </button>
+                          }
+                          @if (canSchedule(caseItem)) {
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-light btn-icon"
+                              [ngbTooltip]="'appointment.title' | transloco"
+                              placement="top"
+                              (click)="openAppointment(caseItem)"
+                              data-testid="schedule-appointment"
+                            >
+                              <i class="mdi mdi-calendar-plus text-primary"></i>
                             </button>
                           }
                           @if (canEditCase(caseItem)) {

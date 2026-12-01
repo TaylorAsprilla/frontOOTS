@@ -1,3 +1,4 @@
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
@@ -12,13 +13,14 @@ import { NotificationService } from '../../../../core/services/notification.serv
 @Component({
   selector: 'app-marital-status-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, NgbPaginationModule, NgbTooltipModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, NgbPaginationModule, NgbTooltipModule, TranslocoModule],
   templateUrl: './marital-status-list.component.html',
   styleUrl: './marital-status-list.component.scss',
 })
 export class MaritalStatusListComponent implements OnInit, OnDestroy {
   private readonly maritalStatusService = inject(MaritalStatusService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly destroy$ = new Subject<void>();
 
@@ -68,7 +70,7 @@ export class MaritalStatusListComponent implements OnInit, OnDestroy {
           this.isLoading = false;
         },
         error: () => {
-          this.notificationService.showError('Error al cargar los estados civiles');
+          this.notificationService.showError(this.translocoService.translate('catalogs.loadError'));
           this.isLoading = false;
         },
       });
@@ -146,11 +148,11 @@ export class MaritalStatusListComponent implements OnInit, OnDestroy {
           .pipe(takeUntil(this.destroy$))
           .subscribe({
             next: () => {
-              this.notificationService.showSuccess('Estado civil eliminado correctamente');
+              this.notificationService.showSuccess(this.translocoService.translate('catalogs.deleted'));
               this.loadMaritalStatuses();
             },
             error: () => {
-              this.notificationService.showError('Error al eliminar el estado civil');
+              this.notificationService.showError(this.translocoService.translate('catalogs.deleteError'));
             },
           });
       }

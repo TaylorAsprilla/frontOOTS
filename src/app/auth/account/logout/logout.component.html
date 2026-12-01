@@ -31,9 +31,9 @@
               </div>
             </div>
 
-            <h3>¡Hasta pronto!</h3>
+            <h3>{{ 'messages.seeYouSoon' | transloco }}</h3>
 
-            <p class="text-muted">Ahora has cerrado sesión correctamente.</p>
+            <p class="text-muted">{{ 'messages.loggedOut' | transloco }}</p>
           </div>
         </div>
         <!-- end card-body -->
@@ -43,8 +43,8 @@
       <div class="row mt-3">
         <div class="col-12 text-center">
           <p class="text-white-50">
-            Volver
-            <a [routerLink]="['../login']" class="text-white ms-1"><b>Iniciar Sesión</b></a>
+            {{ 'app.back' | transloco }}
+            <a [routerLink]="['../login']" class="text-white ms-1"><b>{{ 'messages.signIn' | transloco }}</b></a>
           </p>
         </div>
         <!-- end col -->

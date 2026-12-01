@@ -1,10 +1,10 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { ApproachType } from '../approach-type.interface';
 import { ApproachTypeService } from '../approach-type.service';
 import { NotificationService } from 'src/app/core/services/notification.service';
@@ -18,6 +18,7 @@ import Swal from 'sweetalert2';
   styleUrls: ['./approach-type-list.component.scss'],
 })
 export class ApproachTypeListComponent implements OnInit, OnDestroy {
+  private readonly translocoService = inject(TranslocoService);
   approachTypes: ApproachType[] = [];
   filteredApproachTypes: ApproachType[] = [];
   paginatedApproachTypes: ApproachType[] = [];
@@ -81,7 +82,7 @@ export class ApproachTypeListComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           console.error('Error loading approach types:', error);
-          this.notificationService.showError('Error al cargar los tipos de enfoque');
+          this.notificationService.showError(this.translocoService.translate('catalogs.loadError'));
           this.isLoading = false;
         },
       });
@@ -195,12 +196,12 @@ export class ApproachTypeListComponent implements OnInit, OnDestroy {
           .pipe(takeUntil(this.destroy$))
           .subscribe({
             next: () => {
-              this.notificationService.showSuccess('Tipo de enfoque eliminado exitosamente');
+              this.notificationService.showSuccess(this.translocoService.translate('catalogs.deleted'));
               this.loadApproachTypes();
             },
             error: (error) => {
               console.error('Error deleting approach type:', error);
-              this.notificationService.showError('Error al eliminar el tipo de enfoque');
+              this.notificationService.showError(this.translocoService.translate('catalogs.deleteError'));
             },
           });
       }

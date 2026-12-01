@@ -1,3 +1,4 @@
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
@@ -12,13 +13,14 @@ import { NotificationService } from '../../../../core/services/notification.serv
 @Component({
   selector: 'app-process-types-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, NgbPaginationModule, NgbTooltipModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, NgbPaginationModule, NgbTooltipModule, TranslocoModule],
   templateUrl: './process-types-list.component.html',
   styleUrl: './process-types-list.component.scss',
 })
 export class ProcessTypesListComponent implements OnInit, OnDestroy {
   private readonly processTypeService = inject(ProcessTypeService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly destroy$ = new Subject<void>();
 
@@ -68,7 +70,7 @@ export class ProcessTypesListComponent implements OnInit, OnDestroy {
           this.isLoading = false;
         },
         error: () => {
-          this.notificationService.showError('Error al cargar los tipos de proceso');
+          this.notificationService.showError(this.translocoService.translate('catalogs.loadError'));
           this.isLoading = false;
         },
       });
@@ -157,11 +159,11 @@ export class ProcessTypesListComponent implements OnInit, OnDestroy {
           .pipe(takeUntil(this.destroy$))
           .subscribe({
             next: () => {
-              this.notificationService.showSuccess('Tipo de proceso eliminado correctamente');
+              this.notificationService.showSuccess(this.translocoService.translate('catalogs.deleted'));
               this.loadProcessTypes();
             },
             error: () => {
-              this.notificationService.showError('Error al eliminar el tipo de proceso');
+              this.notificationService.showError(this.translocoService.translate('catalogs.deleteError'));
             },
           });
       }

@@ -1,10 +1,10 @@
 @if (visible) {
   <div class="card mb-3">
     <div class="card-header d-flex justify-content-between align-items-center">
-      <span class="fw-semibold"><i class="mdi mdi-clipboard-check-outline me-1"></i>Revisiones de supervisión</span>
+      <span class="fw-semibold"><i class="mdi mdi-clipboard-check-outline me-1"></i>{{ 'supervisionUi.historyTitle' | transloco }}</span>
       @if (canCreate) {
         <a class="btn btn-sm btn-primary" routerLink="/cases/supervision" [queryParams]="{ caseId: caseId }">
-          <i class="mdi mdi-plus me-1"></i>Revisar expediente
+          <i class="mdi mdi-plus me-1"></i>{{ 'cases.reviewFile' | transloco }}
         </a>
       }
     </div>
@@ -12,15 +12,15 @@
       @if (isLoading) {
         <span class="spinner-border spinner-border-sm"></span>
       } @else if (reviews.length === 0) {
-        <p class="text-muted small mb-0">Este expediente aún no tiene revisiones de supervisión.</p>
+        <p class="text-muted small mb-0">{{ 'supervisionUi.historyEmpty' | transloco }}</p>
       } @else {
         <div class="table-responsive">
           <table class="table table-sm align-middle mb-0">
             <thead class="table-light">
               <tr>
-                <th>Fecha</th>
-                <th>Supervisor</th>
-                <th>Estado</th>
+                <th>{{ 'supervisionUi.date' | transloco }}</th>
+                <th>{{ 'supervisionUi.supervisor' | transloco }}</th>
+                <th>{{ 'supervisionUi.status' | transloco }}</th>
                 <th></th>
               </tr>
             </thead>

@@ -9,7 +9,7 @@ import {
   NgbModalModule,
   NgbModalRef,
 } from '@ng-bootstrap/ng-bootstrap';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
 
 import { AdminCasesService } from '../../../core/services/admin-cases.service';
@@ -48,6 +48,7 @@ export class AdminCasesListComponent implements OnInit, OnDestroy {
   private readonly caseService = inject(CaseService);
   private readonly userService = inject(UserService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly roleService = inject(RoleService);
   private readonly countryService = inject(CountryService);
   private readonly modalService = inject(NgbModal);
@@ -361,11 +362,11 @@ export class AdminCasesListComponent implements OnInit, OnDestroy {
     if (!this.transferTargetCase?.id || this.isTransferring) return;
 
     if (!this.transferToProfessionalId) {
-      this.notificationService.showWarning('Seleccione el profesional al que se transferirá el caso');
+      this.notificationService.showWarning(this.translocoService.translate('transfers.modal.selectWarning'));
       return;
     }
     if (!this.transferReason.trim()) {
-      this.notificationService.showWarning('Complete el motivo de la transferencia');
+      this.notificationService.showWarning(this.translocoService.translate('transfers.modal.reasonWarning'));
       return;
     }
 
@@ -407,19 +408,15 @@ export class AdminCasesListComponent implements OnInit, OnDestroy {
         },
         error: () => {
           this.downloadingTransferPdfId = null;
-          this.notificationService.showError('No fue posible descargar el informe en PDF');
+          this.notificationService.showError(this.translocoService.translate('transfers.pdfError'));
         },
       });
   }
 
   getTransferStatusLabel(status: string): string {
-    return status === 'APPROVED'
-      ? 'Aprobado'
-      : status === 'REJECTED'
-        ? 'Rechazado'
-        : status === 'AWAITING_REPORT'
-          ? 'Informe por elaborar'
-          : 'Pendiente de aprobación';
+    // Clave de traducción (la plantilla le aplica transloco)
+    const known = ['APPROVED', 'REJECTED', 'AWAITING_REPORT', 'PENDING'];
+    return `transferHistory.status.${known.includes(status) ? status : 'PENDING'}`;
   }
 
   getTransferStatusClass(status: string): string {

@@ -4,9 +4,9 @@
       <div class="card">
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="card-title mb-0">Tipos de Proceso</h4>
+            <h4 class="card-title mb-0">{{ 'processType.title' | transloco }}</h4>
             <button class="btn btn-primary" routerLink="create">
-              <i class="mdi mdi-plus me-1"></i>Nuevo Tipo de Proceso
+              <i class="mdi mdi-plus me-1"></i>{{ 'processType.createNew' | transloco }}
             </button>
           </div>
 
@@ -16,14 +16,14 @@
                 type="text"
                 class="form-control"
                 [formControl]="searchControl"
-                placeholder="Buscar tipos de proceso..."
+                [placeholder]="'processType.searchPlaceholder' | transloco"
               />
             </div>
             <div class="col-md-6">
               <select class="form-select" (change)="onStatusFilterChange($any($event.target).value)">
-                <option value="all">Todos</option>
-                <option value="active">Activos</option>
-                <option value="inactive">Inactivos</option>
+                <option value="all">{{ 'app.all' | transloco }}</option>
+                <option value="active">{{ 'processType.filterActive' | transloco }}</option>
+                <option value="inactive">{{ 'processType.filterInactive' | transloco }}</option>
               </select>
             </div>
           </div>
@@ -31,7 +31,7 @@
           @if (isLoading) {
           <div class="text-center py-5">
             <div class="spinner-border text-primary" role="status">
-              <span class="visually-hidden">Cargando...</span>
+              <span class="visually-hidden">{{ 'common.loading' | transloco }}</span>
             </div>
           </div>
           } @if (!isLoading && paginatedProcessTypes.length > 0) {
@@ -40,7 +40,7 @@
               <thead>
                 <tr>
                   <th (click)="onSortChange('name')" style="cursor: pointer">
-                    Nombre @if (sortColumn === 'name') {
+                    {{ 'processType.name' | transloco }} @if (sortColumn === 'name') {
                     <i
                       class="mdi"
                       [class.mdi-arrow-up]="sortDirection === 'asc'"
@@ -49,7 +49,7 @@
                     }
                   </th>
                   <th (click)="onSortChange('isActive')" style="cursor: pointer">
-                    Estado @if (sortColumn === 'isActive') {
+                    {{ 'processType.status' | transloco }} @if (sortColumn === 'isActive') {
                     <i
                       class="mdi"
                       [class.mdi-arrow-up]="sortDirection === 'asc'"
@@ -57,7 +57,7 @@
                     ></i>
                     }
                   </th>
-                  <th>Acciones</th>
+                  <th>{{ 'processType.actions' | transloco }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -77,14 +77,14 @@
                     <button
                       class="btn btn-sm btn-info me-1"
                       [routerLink]="['edit', processType.id]"
-                      ngbTooltip="Editar"
+                      [ngbTooltip]="'app.edit' | transloco"
                     >
                       <i class="mdi mdi-pencil"></i>
                     </button>
                     <button
                       class="btn btn-sm btn-danger"
                       (click)="deleteProcessType(processType)"
-                      ngbTooltip="Eliminar"
+                      [ngbTooltip]="'app.delete' | transloco"
                     >
                       <i class="mdi mdi-delete"></i>
                     </button>
@@ -96,7 +96,7 @@
           </div>
 
           <div class="d-flex justify-content-between align-items-center mt-3">
-            <div>Mostrando {{ paginatedProcessTypes.length }} de {{ totalItems }} registros</div>
+            <div>{{ 'processType.showing' | transloco }} {{ paginatedProcessTypes.length }} {{ 'processType.of' | transloco }} {{ totalItems }} {{ 'catalogs.records' | transloco }}</div>
             <ngb-pagination
               [(page)]="currentPage"
               [pageSize]="pageSize"
@@ -110,7 +110,7 @@
           } @if (!isLoading && paginatedProcessTypes.length === 0) {
           <div class="text-center py-5">
             <i class="mdi mdi-format-list-bulleted display-1 text-muted"></i>
-            <p class="text-muted mt-2">No se encontraron tipos de proceso</p>
+            <p class="text-muted mt-2">{{ 'processType.noResults' | transloco }}</p>
           </div>
           }
         </div>

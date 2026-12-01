@@ -1,13 +1,13 @@
 <div class="family-table-wrapper">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
-      <h6 class="mb-1">Composición familiar</h6>
-      <p class="text-muted small mb-0">Agrega integrantes relacionados al caso cuando sea necesario.</p>
+      <h6 class="mb-1">{{ 'caseDiscussions.familyComposition' | transloco }}</h6>
+      <p class="text-muted small mb-0">{{ 'caseDiscussions.familyHint' | transloco }}</p>
     </div>
 
     <button type="button" class="btn btn-outline-primary btn-sm" (click)="addMember.emit()" [disabled]="readOnly">
       <i class="mdi mdi-plus me-1"></i>
-      Agregar familiar
+      {{ 'caseDiscussions.addFamilyMember' | transloco }}
     </button>
   </div>
 
@@ -15,11 +15,11 @@
     <table class="table table-sm align-middle mb-0">
       <thead>
         <tr>
-          <th>Nombre</th>
-          <th>Edad</th>
-          <th>Parentesco</th>
-          <th>Ocupación</th>
-          <th class="text-end">Acciones</th>
+          <th>{{ 'caseDiscussions.name' | transloco }}</th>
+          <th>{{ 'caseDiscussions.age' | transloco }}</th>
+          <th>{{ 'caseDiscussions.relationship' | transloco }}</th>
+          <th>{{ 'caseDiscussions.occupation' | transloco }}</th>
+          <th class="text-end">{{ 'caseDiscussions.actions' | transloco }}</th>
         </tr>
       </thead>
       <tbody>
@@ -32,10 +32,10 @@
               type="text"
               class="form-control"
               formControlName="name"
-              placeholder="Nombre completo"
+              [placeholder]="'caseDiscussions.fullName' | transloco"
               [readonly]="readOnly"
             />
-            <div class="invalid-feedback d-block" *ngIf="hasRowError(index, 'name')">El nombre es requerido.</div>
+            <div class="invalid-feedback d-block" *ngIf="hasRowError(index, 'name')">{{ 'caseDiscussions.nameRequired' | transloco }}</div>
           </td>
           <td>
             <input
@@ -43,7 +43,7 @@
               class="form-control"
               formControlName="age"
               min="0"
-              placeholder="Edad"
+              [placeholder]="'caseDiscussions.age' | transloco"
               [readonly]="readOnly"
             />
           </td>
@@ -52,11 +52,11 @@
               type="text"
               class="form-control"
               formControlName="relationship"
-              placeholder="Parentesco"
+              [placeholder]="'caseDiscussions.relationship' | transloco"
               [readonly]="readOnly"
             />
             <div class="invalid-feedback d-block" *ngIf="hasRowError(index, 'relationship')">
-              El parentesco es requerido.
+              {{ 'caseDiscussions.relationshipRequired' | transloco }}
             </div>
           </td>
           <td>
@@ -64,7 +64,7 @@
               type="text"
               class="form-control"
               formControlName="occupation"
-              placeholder="Ocupación"
+              [placeholder]="'caseDiscussions.occupation' | transloco"
               [readonly]="readOnly"
             />
           </td>
@@ -81,7 +81,7 @@
         </tr>
 
         <tr *ngIf="!familyMembers.length">
-          <td colspan="5" class="text-center py-4 text-muted">No se han agregado familiares a la discusión.</td>
+          <td colspan="5" class="text-center py-4 text-muted">{{ 'caseDiscussions.noFamilyAdded' | transloco }}</td>
         </tr>
       </tbody>
     </table>
