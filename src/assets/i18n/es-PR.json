@@ -1885,7 +1885,7 @@
     "pdfError": "No fue posible descargar el informe en PDF",
     "approvals": {
       "title": "Aprobación de transferencias",
-      "description": "Informes de transferencia pendientes. El caso cambia de profesional solo al aprobar; no puede aprobar quien elaboró el informe.",
+      "description": "Informes de transferencia pendientes. El caso cambia de profesional solo al aprobar; no puede aprobar quien elaboró el informe, salvo un administrador de país que sea el responsable del caso.",
       "empty": "No hay informes pendientes de aprobación.",
       "reportBy": "informe elaborado por",
       "note": "Observación (obligatoria al rechazar)",

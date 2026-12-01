@@ -504,6 +504,8 @@ export interface CaseTransfer {
   reviewedBy?: TransferPerson | null;
   reviewedAt?: string | null;
   reviewNote?: string | null;
+  /** true si quien solicitó/elaboró también aprobó (ADMIN_COUNTRY responsable del caso) */
+  selfApproved?: boolean;
   createdAt?: string;
   /** Solo en la lista de pendientes */
   case?: { id: number; caseNumber?: string; participant?: { firstName?: string; firstLastName?: string } };

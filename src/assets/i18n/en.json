@@ -1885,7 +1885,7 @@
     "pdfError": "The PDF report could not be downloaded",
     "approvals": {
       "title": "Transfer approvals",
-      "description": "Pending transfer reports. The case changes professional only when approved; whoever wrote the report cannot approve it.",
+      "description": "Pending transfer reports. The case changes professional only when approved; whoever wrote the report cannot approve it, except a country admin who is the responsible professional of the case.",
       "empty": "There are no reports pending approval.",
       "reportBy": "report written by",
       "note": "Note (required when rejecting)",
