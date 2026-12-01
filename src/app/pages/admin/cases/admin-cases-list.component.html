@@ -463,6 +463,9 @@
                   <span [class]="getTransferStatusClass(entry.status)">{{ getTransferStatusLabel(entry.status) | transloco }}</span>
                   @if (entry.reviewedBy) {
                     <div class="small text-muted">{{ getPersonName(entry.reviewedBy) }}</div>
+                    @if (entry.selfApproved) {
+                      <span class="badge bg-warning text-dark">{{ 'transferHistory.selfApproved' | transloco }}</span>
+                    }
                   }
                   @if (entry.reviewNote) {
                     <div class="small text-muted">{{ entry.reviewNote }}</div>

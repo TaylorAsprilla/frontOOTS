@@ -1885,7 +1885,7 @@
     "pdfError": "The PDF report could not be downloaded",
     "approvals": {
       "title": "Transfer approvals",
-      "description": "Pending transfer reports. The case changes professional only when approved; whoever wrote the report cannot approve it.",
+      "description": "Pending transfer reports. The case changes professional only when approved; whoever wrote the report cannot approve it, except a country admin who is the responsible professional of the case.",
       "empty": "There are no reports pending approval.",
       "reportBy": "report written by",
       "note": "Note (required when rejecting)",
@@ -2163,6 +2163,7 @@
     "statusError": "The status could not be changed"
   },
   "transferHistory": {
+    "selfApproved": "Self-approved (the report author also approved)",
     "title": "Transfer History",
     "description": "Review and traceability of the transfers made in OOTS.",
     "available": "{{count}} transfers available",
@@ -2220,6 +2221,7 @@
       "close": "Close",
       "error": "The detail could not be loaded.",
       "id": "Transfer",
+      "countries": "Origin → destination country",
       "reviewNote": "Review note",
       "report": "Transfer report",
       "workSummary": "Work carried out",
