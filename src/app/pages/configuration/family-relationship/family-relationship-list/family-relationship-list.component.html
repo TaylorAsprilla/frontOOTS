@@ -4,9 +4,9 @@
       <div class="card">
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="card-title mb-0">Parentescos</h4>
+            <h4 class="card-title mb-0">{{ 'familyRelationship.title' | transloco }}</h4>
             <button class="btn btn-primary" routerLink="create">
-              <i class="mdi mdi-plus me-1"></i>Nuevo Parentesco
+              <i class="mdi mdi-plus me-1"></i>{{ 'familyRelationship.createNew' | transloco }}
             </button>
           </div>
 
@@ -16,14 +16,14 @@
                 type="text"
                 class="form-control"
                 [formControl]="searchControl"
-                placeholder="Buscar parentescos..."
+                [placeholder]="'familyRelationship.searchPlaceholder' | transloco"
               />
             </div>
             <div class="col-md-6">
               <select class="form-select" (change)="onStatusFilterChange($any($event.target).value)">
-                <option value="all">Todos</option>
-                <option value="active">Activos</option>
-                <option value="inactive">Inactivos</option>
+                <option value="all">{{ 'app.all' | transloco }}</option>
+                <option value="active">{{ 'familyRelationship.filterActive' | transloco }}</option>
+                <option value="inactive">{{ 'familyRelationship.filterInactive' | transloco }}</option>
               </select>
             </div>
           </div>
@@ -31,7 +31,7 @@
           @if (isLoading) {
           <div class="text-center py-5">
             <div class="spinner-border text-primary" role="status">
-              <span class="visually-hidden">Cargando...</span>
+              <span class="visually-hidden">{{ 'common.loading' | transloco }}</span>
             </div>
           </div>
           }
@@ -42,18 +42,18 @@
               <thead>
                 <tr>
                   <th (click)="onSortChange('name')" style="cursor: pointer">
-                    Nombre
+                    {{ 'familyRelationship.name' | transloco }}
                     @if (sortColumn === 'name') {
                     <i class="mdi" [class.mdi-arrow-up]="sortDirection === 'asc'" [class.mdi-arrow-down]="sortDirection === 'desc'"></i>
                     }
                   </th>
                   <th (click)="onSortChange('isActive')" style="cursor: pointer">
-                    Estado
+                    {{ 'familyRelationship.status' | transloco }}
                     @if (sortColumn === 'isActive') {
                     <i class="mdi" [class.mdi-arrow-up]="sortDirection === 'asc'" [class.mdi-arrow-down]="sortDirection === 'desc'"></i>
                     }
                   </th>
-                  <th>Acciones</th>
+                  <th>{{ 'familyRelationship.actions' | transloco }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -69,14 +69,14 @@
                     <button
                       class="btn btn-sm btn-info me-1"
                       [routerLink]="['edit', familyRelationship.id]"
-                      ngbTooltip="Editar"
+                      [ngbTooltip]="'app.edit' | transloco"
                     >
                       <i class="mdi mdi-pencil"></i>
                     </button>
                     <button
                       class="btn btn-sm btn-danger"
                       (click)="deleteFamilyRelationship(familyRelationship)"
-                      ngbTooltip="Eliminar"
+                      [ngbTooltip]="'app.delete' | transloco"
                     >
                       <i class="mdi mdi-delete"></i>
                     </button>
@@ -88,7 +88,7 @@
           </div>
 
           <div class="d-flex justify-content-between align-items-center mt-3">
-            <div>Mostrando {{ paginatedFamilyRelationshipes.length }} de {{ totalItems }} registros</div>
+            <div>{{ 'familyRelationship.showing' | transloco }} {{ paginatedFamilyRelationshipes.length }} {{ 'familyRelationship.of' | transloco }} {{ totalItems }} {{ 'catalogs.records' | transloco }}</div>
             <ngb-pagination
               [(page)]="currentPage"
               [pageSize]="pageSize"
@@ -104,7 +104,7 @@
           @if (!isLoading && paginatedFamilyRelationshipes.length === 0) {
           <div class="text-center py-5">
             <i class="mdi mdi-hospital display-1 text-muted"></i>
-            <p class="text-muted mt-2">No se encontraron parentescos</p>
+            <p class="text-muted mt-2">{{ 'familyRelationship.noResults' | transloco }}</p>
           </div>
           }
         </div>

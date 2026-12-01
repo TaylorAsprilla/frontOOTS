@@ -1,21 +1,20 @@
 <div class="container-fluid py-3">
-  <h4 class="mb-1"><i class="mdi mdi-clipboard-check-outline me-2"></i>Supervisión</h4>
+  <h4 class="mb-1"><i class="mdi mdi-clipboard-check-outline me-2"></i>{{ 'supervisionUi.title' | transloco }}</h4>
   <p class="text-muted">
-    Control de calidad de expedientes: el del participante (Orden de Expediente) y el del supervisado (Orden de
-    Expediente de Supervisión).
+    {{ 'supervisionUi.description' | transloco }}
   </p>
 
   @if (!current) {
     <!-- ── Lista ─────────────────────────────────────────────────────── -->
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
       <select class="form-select w-auto" [(ngModel)]="filterType" (ngModelChange)="load()">
-        <option value="">Todos los tipos</option>
+        <option value="">{{ 'supervisionUi.allTypes' | transloco }}</option>
         <option value="CASE_FILE">{{ typeLabels.CASE_FILE }}</option>
         <option value="SUPERVISEE_FILE">{{ typeLabels.SUPERVISEE_FILE }}</option>
       </select>
       @if (canEdit) {
         <select class="form-select w-auto" [(ngModel)]="filterSuperviseeId" (ngModelChange)="load()">
-          <option [ngValue]="null">Todos los supervisados</option>
+          <option [ngValue]="null">{{ 'supervisionUi.allSupervisees' | transloco }}</option>
           @for (person of supervisees; track person.id) {
             <option [ngValue]="person.id">{{ person.firstName }} {{ person.firstLastName }}</option>
           }
@@ -23,12 +22,12 @@
       }
       @if (filterCaseId) {
         <button type="button" class="btn btn-outline-secondary btn-sm" (click)="clearCaseFilter()">
-          Caso {{ filterCaseId }} <i class="mdi mdi-close ms-1"></i>
+          {{ 'supervisionUi.case' | transloco }} {{ filterCaseId }} <i class="mdi mdi-close ms-1"></i>
         </button>
       }
       @if (canEdit) {
         <button type="button" class="btn btn-primary" (click)="showCreate = !showCreate">
-          <i class="mdi mdi-plus me-1"></i>Nueva revisión
+          <i class="mdi mdi-plus me-1"></i>{{ 'supervisionUi.newReview' | transloco }}
         </button>
       }
     </div>
@@ -38,7 +37,7 @@
         <div class="card-body">
           <div class="row g-3">
             <div class="col-md-4">
-              <label class="form-label fw-semibold" for="newType">Tipo de revisión</label>
+              <label class="form-label fw-semibold" for="newType">{{ 'supervisionUi.reviewType' | transloco }}</label>
               <select id="newType" class="form-select" [(ngModel)]="newType">
                 <option value="SUPERVISEE_FILE">{{ typeLabels.SUPERVISEE_FILE }}</option>
                 <option value="CASE_FILE">{{ typeLabels.CASE_FILE }}</option>
@@ -46,13 +45,13 @@
             </div>
             @if (newType === 'CASE_FILE') {
               <div class="col-md-4">
-                <label class="form-label fw-semibold" for="newCase">Caso (número de expediente, nombre o documento)</label>
+                <label class="form-label fw-semibold" for="newCase">{{ 'supervisionUi.caseSearchLabel' | transloco }}</label>
                 <input
                   id="newCase"
                   type="text"
                   class="form-control"
                   autocomplete="off"
-                  placeholder="Escriba al menos 2 caracteres..."
+                  [placeholder]="'supervisionUi.caseSearchPlaceholder' | transloco"
                   [(ngModel)]="caseTerm"
                   (ngModelChange)="onCaseTermChange($event)"
                 />
@@ -68,9 +67,9 @@
               </div>
             } @else {
               <div class="col-md-4">
-                <label class="form-label fw-semibold" for="newSupervisee">Supervisado</label>
+                <label class="form-label fw-semibold" for="newSupervisee">{{ 'supervisionUi.supervisee' | transloco }}</label>
                 <select id="newSupervisee" class="form-select" [(ngModel)]="newSuperviseeId">
-                  <option [ngValue]="null" disabled>Seleccione un profesional</option>
+                  <option [ngValue]="null" disabled>{{ 'supervisionUi.selectProfessional' | transloco }}</option>
                   @for (person of supervisees; track person.id) {
                     <option [ngValue]="person.id">
                       {{ person.firstName }} {{ person.firstLastName }} ({{ person.roleName }})
@@ -79,11 +78,11 @@
                 </select>
               </div>
               <div class="col-md-2">
-                <label class="form-label fw-semibold" for="newPeriod">Mes</label>
+                <label class="form-label fw-semibold" for="newPeriod">{{ 'supervisionUi.month' | transloco }}</label>
                 <input id="newPeriod" type="month" class="form-control" [(ngModel)]="newPeriod" />
               </div>
               <div class="col-md-2">
-                <label class="form-label fw-semibold" for="newCases">Cantidad de casos</label>
+                <label class="form-label fw-semibold" for="newCases">{{ 'supervisionUi.casesCount' | transloco }}</label>
                 <input id="newCases" type="number" min="0" class="form-control" [(ngModel)]="newCasesCount" />
               </div>
             }
@@ -93,7 +92,7 @@
               @if (isCreating) {
                 <span class="spinner-border spinner-border-sm me-1"></span>
               }
-              Crear borrador
+              {{ 'supervisionUi.createDraft' | transloco }}
             </button>
           </div>
         </div>
@@ -103,18 +102,18 @@
     @if (isLoading) {
       <div class="text-center py-5"><span class="spinner-border"></span></div>
     } @else if (reviews.length === 0) {
-      <div class="alert alert-light border">No hay revisiones registradas.</div>
+      <div class="alert alert-light border">{{ 'supervisionUi.empty' | transloco }}</div>
     } @else {
       <div class="table-responsive">
         <table class="table table-hover align-middle">
           <thead class="table-light">
             <tr>
-              <th>Fecha</th>
-              <th>Tipo</th>
-              <th>Revisado</th>
-              <th>Periodo</th>
-              <th>Supervisor</th>
-              <th>Estado</th>
+              <th>{{ 'supervisionUi.date' | transloco }}</th>
+              <th>{{ 'supervisionUi.type' | transloco }}</th>
+              <th>{{ 'supervisionUi.reviewed' | transloco }}</th>
+              <th>{{ 'supervisionUi.period' | transloco }}</th>
+              <th>{{ 'supervisionUi.supervisor' | transloco }}</th>
+              <th>{{ 'supervisionUi.status' | transloco }}</th>
               <th></th>
             </tr>
           </thead>
@@ -149,7 +148,7 @@
     <!-- ── Editor de la lista de revisión ───────────────────────────── -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <button type="button" class="btn btn-outline-secondary" (click)="close()">
-        <i class="mdi mdi-arrow-left me-1"></i>Volver
+        <i class="mdi mdi-arrow-left me-1"></i>{{ 'app.back' | transloco }}
       </button>
       <div>
         <strong>{{ typeLabels[current.type] }}</strong> — {{ subject(current) }}
@@ -162,11 +161,11 @@
     @if (current.type === 'SUPERVISEE_FILE') {
       <div class="row g-3 mb-3">
         <div class="col-md-3">
-          <label class="form-label fw-semibold" for="period">Al mes de</label>
+          <label class="form-label fw-semibold" for="period">{{ 'supervisionUi.asOfMonth' | transloco }}</label>
           <input id="period" type="month" class="form-control" [disabled]="readOnly" [(ngModel)]="current.period" />
         </div>
         <div class="col-md-3">
-          <label class="form-label fw-semibold" for="casesCount">Cantidad de casos</label>
+          <label class="form-label fw-semibold" for="casesCount">{{ 'supervisionUi.casesCount' | transloco }}</label>
           <input
             id="casesCount"
             type="number"
@@ -189,7 +188,7 @@
 
     @if (current.type === 'CASE_FILE' && !readOnly) {
       <button type="button" class="btn btn-sm btn-outline-info mb-3" (click)="applySuggestions()">
-        <i class="mdi mdi-auto-fix me-1"></i>Precompletar con lo registrado en el sistema
+        <i class="mdi mdi-auto-fix me-1"></i>{{ 'supervisionUi.prefill' | transloco }}
       </button>
     }
 
@@ -222,7 +221,7 @@
     }
 
     <div class="mb-3">
-      <label class="form-label fw-semibold" for="recommendations">Recomendaciones</label>
+      <label class="form-label fw-semibold" for="recommendations">{{ 'supervisionUi.recommendations' | transloco }}</label>
       <textarea
         id="recommendations"
         class="form-control"
@@ -234,7 +233,7 @@
 
     @if (current.status === 'SIGNED') {
       <p class="text-muted small">
-        Firmada por {{ personName(current.reviewer) }} el
+        {{ 'supervisionUi.signedBy' | transloco }} {{ personName(current.reviewer) }} {{ 'supervisionUi.signedOn' | transloco }}
         {{ current.signedAt ? (current.signedAt | localizedDate: 'short') : '' }}.
       </p>
     }
@@ -245,10 +244,10 @@
       </button>
       @if (!readOnly) {
         <button type="button" class="btn btn-outline-secondary" [disabled]="isSaving" (click)="save()">
-          Guardar borrador
+          {{ 'supervisionUi.saveDraft' | transloco }}
         </button>
         <button type="button" class="btn btn-success" [disabled]="isSaving" (click)="sign()">
-          <i class="mdi mdi-check me-1"></i>Firmar ({{ pendingCount() }} pendientes)
+          <i class="mdi mdi-check me-1"></i>{{ 'supervisionUi.signOpen' | transloco }}{{ pendingCount() }} {{ 'supervisionUi.pendingClose' | transloco }}
         </button>
       }
     </div>

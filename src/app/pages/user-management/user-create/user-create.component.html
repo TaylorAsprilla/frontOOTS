@@ -37,8 +37,8 @@
                   class="btn btn-clear-minimal"
                   (click)="onClearForm()"
                   [disabled]="isSubmitting"
-                  title="Limpiar formulario"
-                  aria-label="Limpiar formulario"
+                  [title]="'usersUi.clearForm' | transloco"
+                  [attr.aria-label]="'usersUi.clearForm' | transloco"
                 >
                   <i class="mdi mdi-broom"></i>
                 </button>
@@ -50,14 +50,14 @@
                   <div>
                     <!-- #Mita (opcional) -->
                     <div class="row mb-3">
-                      <label for="mitaNumber" class="col-md-4 col-form-label">#Mita</label>
+                      <label for="mitaNumber" class="col-md-4 col-form-label">{{ 'usersUi.mitaNumber' | transloco }}</label>
                       <div class="col-md-8">
                         <input
                           type="text"
                           class="form-control"
                           id="mitaNumber"
                           formControlName="mitaNumber"
-                          placeholder="Número Mita"
+                          [placeholder]="'usersUi.mitaPlaceholder' | transloco"
                           [class.is-invalid]="isFieldInvalid('mitaNumber')"
                           (blur)="validateMitaNumber()"
                           (keydown.enter)="validateMitaNumber()"
@@ -83,7 +83,7 @@
                           formControlName="documentTypeId"
                           [class.is-invalid]="isFieldInvalid('documentTypeId')"
                         >
-                          <option [ngValue]="null" disabled selected>Seleccione</option>
+                          <option [ngValue]="null" disabled selected>{{ 'usersUi.select' | transloco }}</option>
                           @for (docType of documentTypes; track docType.id) {
                             <option [ngValue]="docType.id">{{ docType.name }}</option>
                           }
@@ -379,7 +379,7 @@
                           formControlName="countryId"
                           [class.is-invalid]="isFieldInvalid('countryId')"
                         >
-                          <option [ngValue]="null" disabled selected>Seleccione</option>
+                          <option [ngValue]="null" disabled selected>{{ 'usersUi.select' | transloco }}</option>
                           @for (country of countries; track country.code) {
                             <option [ngValue]="country.id">{{ country.name }}</option>
                           }
@@ -428,7 +428,7 @@
                           formControlName="roleId"
                           [class.is-invalid]="isFieldInvalid('roleId')"
                         >
-                          <option [ngValue]="null" disabled selected>Seleccione</option>
+                          <option [ngValue]="null" disabled selected>{{ 'usersUi.select' | transloco }}</option>
                           @for (role of roles; track role.id) {
                             <option [ngValue]="role.id">{{ role.name }}</option>
                           }

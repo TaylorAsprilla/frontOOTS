@@ -1,3 +1,4 @@
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
@@ -15,13 +16,14 @@ import { PageTitleComponent } from '../../../../shared/page-title/page-title.com
 @Component({
   selector: 'app-identified-situation-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, NgbPaginationModule, NgbTooltipModule, PageTitleComponent],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, NgbPaginationModule, NgbTooltipModule, PageTitleComponent, TranslocoModule],
   templateUrl: './identified-situation-list.component.html',
   styleUrl: './identified-situation-list.component.scss',
 })
 export class IdentifiedSituationListComponent implements OnInit, OnDestroy {
   private readonly identifiedSituationService = inject(IdentifiedSituationService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly destroy$ = new Subject<void>();
 
@@ -93,7 +95,7 @@ export class IdentifiedSituationListComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           console.error('Error loading identified situations:', error);
-          this.notificationService.showError('Error al cargar las situaciones identificadas');
+          this.notificationService.showError(this.translocoService.translate('catalogs.loadError'));
           this.isLoading = false;
         },
       });
@@ -182,12 +184,12 @@ export class IdentifiedSituationListComponent implements OnInit, OnDestroy {
           .pipe(takeUntil(this.destroy$))
           .subscribe({
             next: () => {
-              this.notificationService.showSuccess('Situación eliminada exitosamente');
+              this.notificationService.showSuccess(this.translocoService.translate('catalogs.deleted'));
               this.loadSituations();
             },
             error: (error) => {
               console.error('Error deleting identified situation:', error);
-              this.notificationService.showError('Error al eliminar la situación');
+              this.notificationService.showError(this.translocoService.translate('catalogs.deleteError'));
             },
           });
       }
@@ -214,12 +216,14 @@ export class IdentifiedSituationListComponent implements OnInit, OnDestroy {
           .pipe(takeUntil(this.destroy$))
           .subscribe({
             next: () => {
-              this.notificationService.showSuccess(`Situación ${newStatus ? 'activada' : 'desactivada'} exitosamente`);
+              this.notificationService.showSuccess(
+                this.translocoService.translate(newStatus ? 'catalogs.activated' : 'catalogs.deactivated'),
+              );
               this.loadSituations();
             },
             error: (error) => {
               console.error('Error toggling status:', error);
-              this.notificationService.showError('Error al cambiar el estado de la situación');
+              this.notificationService.showError(this.translocoService.translate('catalogs.statusError'));
             },
           });
       }

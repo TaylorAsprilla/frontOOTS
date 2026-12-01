@@ -1,9 +1,9 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { DocumentTypeService } from '../document-type.service';
 import { NotificationService } from 'src/app/core/services/notification.service';
 
@@ -15,6 +15,7 @@ import { NotificationService } from 'src/app/core/services/notification.service'
   styleUrls: ['./document-type-form.component.scss'],
 })
 export class DocumentTypeFormComponent implements OnInit, OnDestroy {
+  private readonly translocoService = inject(TranslocoService);
   documentTypeForm!: FormGroup;
   isEditMode = false;
   documentTypeId?: number;
@@ -76,7 +77,7 @@ export class DocumentTypeFormComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           console.error('Error loading document type:', error);
-          this.notificationService.showError('Error al cargar el tipo de documento');
+          this.notificationService.showError(this.translocoService.translate('catalogs.loadError'));
           this.isLoading = false;
           this.router.navigate(['/configuration/document-types']);
         },
@@ -104,8 +105,8 @@ export class DocumentTypeFormComponent implements OnInit, OnDestroy {
       next: (response) => {
         if (response.statusCode === 200 || response.statusCode === 201) {
           const message = this.isEditMode
-            ? 'Tipo de documento actualizado exitosamente'
-            : 'Tipo de documento creado exitosamente';
+            ? this.translocoService.translate('catalogs.updated')
+            : this.translocoService.translate('catalogs.created');
           this.notificationService.showSuccess(message);
           this.router.navigate(['/configuration/document-types']);
         }
@@ -121,7 +122,7 @@ export class DocumentTypeFormComponent implements OnInit, OnDestroy {
             this.notificationService.showError(error.error.message);
           }
         } else {
-          this.notificationService.showError('Error al guardar el tipo de documento');
+          this.notificationService.showError(this.translocoService.translate('catalogs.saveError'));
         }
 
         this.isSubmitting = false;

@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { Subject, takeUntil, debounceTime } from 'rxjs';
 
 import { AuditService } from '../../../core/services/audit.service';
@@ -21,6 +21,7 @@ import { AuditLog, AuditAction } from '../../../core/interfaces/auth.interface';
 export class AuditLogsComponent implements OnInit, OnDestroy {
   private readonly auditService = inject(AuditService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly fb = inject(FormBuilder);
   private readonly destroy$ = new Subject<void>();
 
@@ -84,7 +85,7 @@ export class AuditLogsComponent implements OnInit, OnDestroy {
         },
         error: () => {
           this.isLoading = false;
-          this.notificationService.showError('Error al cargar los registros de auditoría');
+          this.notificationService.showError(this.translocoService.translate('usersUi.auditLoadError'));
         },
       });
   }

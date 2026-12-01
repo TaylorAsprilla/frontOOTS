@@ -8,14 +8,14 @@
         <div class="row justify-content-between align-items-center">
           <div class="col-md-8">
             <form class="d-flex flex-wrap align-items-center">
-              <label for="search-input" class="visually-hidden">Buscar</label>
+              <label for="search-input" class="visually-hidden">{{ 'app.search' | transloco }}</label>
               <div class="me-3">
                 <input
                   type="search"
                   class="form-control my-1 my-md-0"
                   id="search-input"
                   name="search"
-                  placeholder="Search users..."
+                  [placeholder]="'usersUi.searchPlaceholder' | transloco"
                   [(ngModel)]="searchTerm"
                   (ngModelChange)="searchData($event)"
                   [disabled]="loading"
@@ -23,10 +23,10 @@
               </div>
               <div class="text-muted small">
                 @if (!loading) {
-                  <span>{{ totalUsers }} users found</span>
+                  <span>{{ totalUsers }} {{ 'usersUi.usersFound' | transloco }}</span>
                 }
                 @if (loading) {
-                  <span>Searching...</span>
+                  <span>{{ 'usersUi.searching' | transloco }}</span>
                 }
               </div>
             </form>
@@ -38,7 +38,7 @@
                 class="btn btn-outline-primary"
                 (click)="refreshUsers()"
                 [disabled]="loading"
-                title="Refresh users from backend"
+                [title]="'usersUi.refresh' | transloco"
               >
                 <i class="mdi" [ngClass]="loading ? 'mdi-loading mdi-spin' : 'mdi-refresh'"></i>
                 <span class="ms-1">{{ loading ? 'Loading...' : 'Refresh' }}</span>
@@ -47,10 +47,10 @@
                 *ngIf="canCreateUser()"
                 class="btn btn-success ms-2"
                 [routerLink]="['/users/create']"
-                title="Agregar usuario"
+                [title]="'usersUi.addUser' | transloco"
               >
                 <i class="mdi mdi-account-plus"></i>
-                <span class="ms-1 d-none d-md-inline">Agregar usuario</span>
+                <span class="ms-1 d-none d-md-inline">{{ 'usersUi.addUser' | transloco }}</span>
               </a>
             </div>
           </div>
@@ -70,9 +70,9 @@
     <div class="col-12">
       <div class="text-center py-5">
         <div class="spinner-border text-primary" role="status">
-          <span class="visually-hidden">Loading users...</span>
+          <span class="visually-hidden">{{ 'usersUi.loading' | transloco }}</span>
         </div>
-        <p class="mt-3 text-muted">Loading users from backend...</p>
+        <p class="mt-3 text-muted">{{ 'usersUi.loadingHint' | transloco }}</p>
       </div>
     </div>
   </div>
@@ -84,9 +84,9 @@
     <div class="col-12">
       <div class="alert alert-danger" role="alert">
         <i class="mdi mdi-alert-circle me-2"></i>
-        <strong>Connection Error:</strong> Could not load users from the server.
+        <strong>{{ 'usersUi.connectionError' | transloco }}</strong> {{ 'usersUi.connectionErrorHint' | transloco }}
         <button class="btn btn-sm btn-outline-danger ms-3" (click)="refreshUsers()">
-          <i class="mdi mdi-refresh me-1"></i>Try Again
+          <i class="mdi mdi-refresh me-1"></i>{{ 'usersUi.tryAgain' | transloco }}
         </button>
       </div>
     </div>
@@ -101,18 +101,18 @@
       <div class="col-12">
         <div class="text-center py-5">
           <i class="mdi mdi-account-search mdi-48px text-muted"></i>
-          <h4 class="mt-3 text-muted">No users found</h4>
+          <h4 class="mt-3 text-muted">{{ 'usersUi.noUsers' | transloco }}</h4>
           <p class="text-muted">
             @if (searchTerm) {
-              <span>No users match your search criteria.</span>
+              <span>{{ 'usersUi.noUsersMatch' | transloco }}</span>
             }
             @if (!searchTerm) {
-              <span>No users available in the system.</span>
+              <span>{{ 'usersUi.noUsersAvailable' | transloco }}</span>
             }
           </p>
           @if (searchTerm) {
             <button class="btn btn-outline-primary" (click)="searchData('')">
-              <i class="mdi mdi-refresh me-1"></i>Clear Search
+              <i class="mdi mdi-refresh me-1"></i>{{ 'usersUi.clearSearch' | transloco }}
             </button>
           }
         </div>
@@ -134,7 +134,7 @@
       <i class="mdi mdi-account-details me-2"></i>
       {{ 'user.userInformation' | transloco }}
     </h5>
-    <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="closeUserModal()"></button>
+    <button type="button" class="btn-close btn-close-white" [attr.aria-label]="'usersUi.close' | transloco" (click)="closeUserModal()"></button>
   </div>
   <div class="modal-body">
     @if (selectedUser) {
@@ -147,7 +147,7 @@
                 [hasAvatar]="!!selectedUser.hasAvatar"
                 [version]="selectedUser.avatarUpdatedAt"
                 [fallback]="selectedUser.foto || 'assets/images/users/avatar-1.jpg'"
-                alt="User Avatar"
+                [alt]="'usersUi.avatarAlt' | transloco"
                 imgClass="rounded-circle img-thumbnail"
                 imgStyle="width: 120px; height: 120px; object-fit: cover"
               ></app-user-avatar>
@@ -160,7 +160,7 @@
               <button
                 type="button"
                 class="btn btn-link p-0 ms-2 align-baseline"
-                title="Editar usuario"
+                [title]="'usersUi.editUser' | transloco"
                 (click)="navigateToEdit(selectedUser)"
               >
                 <i class="mdi mdi-pencil fs-5 text-primary"></i>
@@ -258,7 +258,7 @@
   @if (isAdmin()) {
     <div class="modal-footer justify-content-center border-0 pb-4">
       <button type="button" class="btn btn-warning" (click)="openResetPasswordModal(selectedUser!)">
-        <i class="mdi mdi-lock-reset me-1"></i>Restablecer contraseña
+        <i class="mdi mdi-lock-reset me-1"></i>{{ 'usersUi.resetPassword' | transloco }}
       </button>
     </div>
   }
@@ -267,28 +267,28 @@
 <!-- Modal: Restablecer contraseña (solo ADMIN) -->
 <ng-template #resetPasswordModal let-modal>
   <div class="modal-header bg-warning text-dark">
-    <h5 class="modal-title"><i class="mdi mdi-lock-reset me-2"></i>Restablecer contraseña</h5>
-    <button type="button" class="btn-close" aria-label="Close" (click)="closeResetPasswordModal()"></button>
+    <h5 class="modal-title"><i class="mdi mdi-lock-reset me-2"></i>{{ 'usersUi.resetPassword' | transloco }}</h5>
+    <button type="button" class="btn-close" [attr.aria-label]="'usersUi.close' | transloco" (click)="closeResetPasswordModal()"></button>
   </div>
   <div class="modal-body p-4">
     @if (selectedUserForReset) {
       <p class="text-muted mb-3">
-        Establecer nueva contraseña para
+        {{ 'usersUi.resetFor' | transloco }}
         <strong>{{ selectedUserForReset.primerNombre }} {{ selectedUserForReset.primerApellido }}</strong
-        >. Se enviará un correo de notificación al usuario automáticamente.
+        >{{ 'usersUi.resetHint' | transloco }}
       </p>
     }
     <form [formGroup]="resetPasswordForm" (ngSubmit)="submitResetPassword()" novalidate>
       <!-- Nueva contraseña -->
       <div class="mb-3">
-        <label for="reset-new-password" class="form-label">Nueva contraseña <span class="text-danger">*</span></label>
+        <label for="reset-new-password" class="form-label">{{ 'usersUi.newPassword' | transloco }} <span class="text-danger">*</span></label>
         <div class="input-group">
           <input
             [type]="showResetNewPassword ? 'text' : 'password'"
             id="reset-new-password"
             class="form-control"
             formControlName="newPassword"
-            placeholder="Mínimo 8 caracteres"
+            [placeholder]="'usersUi.minChars' | transloco"
             [class.is-invalid]="
               resetPasswordForm.get('newPassword')?.invalid && resetPasswordForm.get('newPassword')?.touched
             "
@@ -305,11 +305,11 @@
         @if (resetPasswordForm.get('newPassword')?.invalid && resetPasswordForm.get('newPassword')?.touched) {
           <div class="invalid-feedback d-block">
             @if (resetPasswordForm.get('newPassword')?.errors?.['required']) {
-              <span>La contraseña es obligatoria.</span>
+              <span>{{ 'usersUi.passwordRequired' | transloco }}</span>
             } @else if (resetPasswordForm.get('newPassword')?.errors?.['minlength']) {
-              <span>Debe tener al menos 8 caracteres.</span>
+              <span>{{ 'usersUi.passwordMin' | transloco }}</span>
             } @else if (resetPasswordForm.get('newPassword')?.errors?.['pattern']) {
-              <span>Debe incluir mayúscula, minúscula y al menos un número o carácter especial.</span>
+              <span>{{ 'usersUi.passwordPattern' | transloco }}</span>
             }
           </div>
         }
@@ -318,7 +318,7 @@
       <!-- Confirmar contraseña -->
       <div class="mb-4">
         <label for="reset-confirm-password" class="form-label"
-          >Confirmar contraseña <span class="text-danger">*</span></label
+          >{{ 'usersUi.confirmPassword' | transloco }} <span class="text-danger">*</span></label
         >
         <div class="input-group">
           <input
@@ -326,7 +326,7 @@
             id="reset-confirm-password"
             class="form-control"
             formControlName="confirmPassword"
-            placeholder="Repita la nueva contraseña"
+            [placeholder]="'usersUi.repeatPassword' | transloco"
             [class.is-invalid]="
               resetPasswordForm.get('confirmPassword')?.invalid && resetPasswordForm.get('confirmPassword')?.touched
             "
@@ -343,9 +343,9 @@
         @if (resetPasswordForm.get('confirmPassword')?.invalid && resetPasswordForm.get('confirmPassword')?.touched) {
           <div class="invalid-feedback d-block">
             @if (resetPasswordForm.get('confirmPassword')?.errors?.['required']) {
-              <span>Confirme la contraseña.</span>
+              <span>{{ 'usersUi.confirmRequired' | transloco }}</span>
             } @else if (resetPasswordForm.get('confirmPassword')?.errors?.['passwordMismatch']) {
-              <span>Las contraseñas no coinciden.</span>
+              <span>{{ 'usersUi.passwordMismatch' | transloco }}</span>
             }
           </div>
         }
@@ -358,14 +358,14 @@
           (click)="closeResetPasswordModal()"
           [disabled]="resetPasswordSubmitting"
         >
-          Cancelar
+          {{ 'app.cancel' | transloco }}
         </button>
         <button type="submit" class="btn btn-warning" [disabled]="resetPasswordSubmitting">
           @if (resetPasswordSubmitting) {
             <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-            Restableciendo...
+            {{ 'usersUi.resetting' | transloco }}
           } @else {
-            <i class="mdi mdi-check me-1"></i>Restablecer
+            <i class="mdi mdi-check me-1"></i>{{ 'usersUi.reset' | transloco }}
           }
         </button>
       </div>

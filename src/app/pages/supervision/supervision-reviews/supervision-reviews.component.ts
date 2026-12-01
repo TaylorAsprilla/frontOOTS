@@ -1,3 +1,4 @@
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -27,13 +28,14 @@ import { LocalizedDatePipe } from '../../../core/pipes/localized-date.pipe';
 @Component({
   selector: 'app-supervision-reviews',
   standalone: true,
-  imports: [CommonModule, FormsModule, LocalizedDatePipe],
+  imports: [CommonModule, FormsModule, LocalizedDatePipe, TranslocoModule],
   templateUrl: './supervision-reviews.component.html',
 })
 export class SupervisionReviewsComponent implements OnInit, OnDestroy {
   private readonly service = inject(SupervisionService);
   private readonly roleService = inject(RoleService);
   private readonly notifications = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroy$ = new Subject<void>();
   private readonly caseSearch$ = new Subject<string>();
@@ -140,7 +142,7 @@ export class SupervisionReviewsComponent implements OnInit, OnDestroy {
         },
         error: () => {
           this.isLoading = false;
-          this.notifications.showError('No fue posible cargar las revisiones');
+          this.notifications.showError(this.translocoService.translate('supervisionUi.loadError'));
         },
       });
   }
@@ -149,11 +151,11 @@ export class SupervisionReviewsComponent implements OnInit, OnDestroy {
   create(): void {
     if (this.isCreating) return;
     if (this.newType === 'CASE_FILE' && !this.newCaseId) {
-      this.notifications.showWarning('Busque y seleccione el caso a revisar');
+      this.notifications.showWarning(this.translocoService.translate('supervisionUi.pickCase'));
       return;
     }
     if (this.newType === 'SUPERVISEE_FILE' && !this.newSuperviseeId) {
-      this.notifications.showWarning('Seleccione el supervisado');
+      this.notifications.showWarning(this.translocoService.translate('supervisionUi.pickSupervisee'));
       return;
     }
     this.isCreating = true;
@@ -264,7 +266,7 @@ export class SupervisionReviewsComponent implements OnInit, OnDestroy {
         next: (review) => {
           this.isSaving = false;
           this.open(review);
-          this.notifications.showSuccess('Revisión guardada');
+          this.notifications.showSuccess(this.translocoService.translate('supervisionUi.saved'));
           onDone?.();
         },
         error: (error) => {
@@ -277,7 +279,7 @@ export class SupervisionReviewsComponent implements OnInit, OnDestroy {
   sign(): void {
     if (!this.current || this.readOnly) return;
     if (this.pendingCount() > 0) {
-      this.notifications.showWarning(`Faltan ${this.pendingCount()} ítems por calificar`);
+      this.notifications.showWarning(this.translocoService.translate('supervisionUi.pendingItems', { count: this.pendingCount() }));
       return;
     }
     if (!window.confirm('Al firmar, la revisión queda cerrada y no podrá modificarse. ¿Desea firmarla?')) return;
@@ -289,7 +291,7 @@ export class SupervisionReviewsComponent implements OnInit, OnDestroy {
         .subscribe({
           next: (review) => {
             this.open(review);
-            this.notifications.showSuccess('Revisión firmada');
+            this.notifications.showSuccess(this.translocoService.translate('supervisionUi.signed'));
           },
           error: (error) => this.notifications.showError(error?.error?.message || 'No fue posible firmar la revisión'),
         });
@@ -309,7 +311,7 @@ export class SupervisionReviewsComponent implements OnInit, OnDestroy {
           anchor.click();
           URL.revokeObjectURL(url);
         },
-        error: () => this.notifications.showError('No fue posible descargar el PDF'),
+        error: () => this.notifications.showError(this.translocoService.translate('supervisionUi.pdfError')),
       });
   }
 

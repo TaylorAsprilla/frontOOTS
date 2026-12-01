@@ -389,7 +389,7 @@ export class CreateParticipantComponent implements OnInit, OnDestroy {
           this.isLoading = false;
         },
         error: (error) => {
-          this.notificationService.showError('Error al cargar los datos del participante');
+          this.notificationService.showError(this.translocoService.translate('usersUi.participantLoadError'));
           this.isLoading = false;
         },
       });
@@ -937,7 +937,7 @@ export class CreateParticipantComponent implements OnInit, OnDestroy {
 
     // Validar el formulario completo
     if (!this.participantForm.valid) {
-      this.notificationService.showWarning('Por favor complete todos los campos requeridos');
+      this.notificationService.showWarning(this.translocoService.translate('cases.form.completeRequired'));
       return;
     }
 
@@ -956,7 +956,7 @@ export class CreateParticipantComponent implements OnInit, OnDestroy {
   private validateRequiredFields(): boolean {
     const personalData = this.participantForm.get('personalData');
     if (!personalData) {
-      this.notificationService.showError('Error en la estructura del formulario');
+      this.notificationService.showError(this.translocoService.translate('usersUi.formStructureError'));
       return false;
     }
 
@@ -1000,20 +1000,20 @@ export class CreateParticipantComponent implements OnInit, OnDestroy {
     // Validar email si está presente
     const emailControl = personalData.get('email');
     if (emailControl && emailControl.value && emailControl.value.trim() !== '' && emailControl.invalid) {
-      this.notificationService.showError('El correo electrónico no tiene un formato válido');
+      this.notificationService.showError(this.translocoService.translate('usersUi.emailInvalid'));
       return false;
     }
 
     // Validar que no exista documento duplicado
     const documentControl = personalData.get('documentNumber');
     if (documentControl?.hasError('documentExists')) {
-      this.notificationService.showError('El número de documento ya está registrado en el sistema');
+      this.notificationService.showError(this.translocoService.translate('usersUi.documentExists'));
       return false;
     }
 
     // Validar que no exista email duplicado
     if (emailControl?.hasError('emailExists')) {
-      this.notificationService.showError('El correo electrónico ya está registrado en el sistema');
+      this.notificationService.showError(this.translocoService.translate('usersUi.emailExists'));
       return false;
     }
 
@@ -1030,7 +1030,7 @@ export class CreateParticipantComponent implements OnInit, OnDestroy {
     // Si hay campos faltantes, mostrar error
     if (missingFields.length > 0) {
       const fieldsList = missingFields.join(', ');
-      this.notificationService.showError(`Faltan campos obligatorios: ${fieldsList}`);
+      this.notificationService.showError(this.translocoService.translate('usersUi.missingFields', { fields: fieldsList }));
       return false;
     }
 
@@ -1042,7 +1042,7 @@ export class CreateParticipantComponent implements OnInit, OnDestroy {
    */
   private validateAndShowErrors(formGroup: FormGroup | null): void {
     if (!formGroup) {
-      this.notificationService.showError('Error en la validación del formulario');
+      this.notificationService.showError(this.translocoService.translate('usersUi.formValidationError'));
       return;
     }
 
@@ -1056,7 +1056,7 @@ export class CreateParticipantComponent implements OnInit, OnDestroy {
     });
 
     if (invalidControls.length > 0) {
-      this.notificationService.showWarning('Por favor complete todos los campos requeridos en Datos Personales');
+      this.notificationService.showWarning(this.translocoService.translate('usersUi.personalDataRequired'));
     }
   }
 
@@ -1151,7 +1151,7 @@ export class CreateParticipantComponent implements OnInit, OnDestroy {
           this.isSubmitting = false;
           this.formDrafts.clear(CreateParticipantComponent.DRAFT_KEY);
           this.draftRestoredAt = null;
-          this.notificationService.showSuccess('Participante creado exitosamente');
+          this.notificationService.showSuccess(this.translocoService.translate('usersUi.participantCreated'));
 
           // Guardar el ID del participante creado
           if (response && response.data && response.data.id) {
@@ -1211,7 +1211,7 @@ export class CreateParticipantComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response) => {
           this.isSubmitting = false;
-          this.notificationService.showSuccess('Participante actualizado exitosamente');
+          this.notificationService.showSuccess(this.translocoService.translate('usersUi.participantUpdated'));
           this.router.navigate(['/participants/detail', this.participantId]);
         },
         error: (error) => {
@@ -1240,7 +1240,7 @@ export class CreateParticipantComponent implements OnInit, OnDestroy {
    */
   private submitCase(): void {
     if (!this.participantId) {
-      this.notificationService.showError('No se ha creado el participante.');
+      this.notificationService.showError(this.translocoService.translate('usersUi.participantNotCreated'));
       return;
     }
     // Construir el payload para el caso
@@ -1265,12 +1265,12 @@ export class CreateParticipantComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response) => {
           this.isSubmitting = false;
-          this.notificationService.showSuccess('Caso creado correctamente');
+          this.notificationService.showSuccess(this.translocoService.translate('usersUi.caseCreated'));
           // Puedes navegar o mostrar info aquí
         },
         error: (error) => {
           this.isSubmitting = false;
-          this.notificationService.showError('Error al crear el caso');
+          this.notificationService.showError(this.translocoService.translate('usersUi.caseCreateError'));
         },
       });
   }

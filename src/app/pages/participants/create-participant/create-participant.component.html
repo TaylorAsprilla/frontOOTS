@@ -53,7 +53,7 @@
                           <div>
                             <!-- Fila 1 -->
                             <div class="row mb-3">
-                              <label class="col-md-4 col-form-label text-start" for="mitaNumber"># Mita</label>
+                              <label class="col-md-4 col-form-label text-start" for="mitaNumber">{{ 'usersUi.mitaNumber' | transloco }}</label>
                               <div class="col-md-8">
                                 <input
                                   type="text"
@@ -774,8 +774,8 @@
             </div>
           } @else {
             <div class="alert alert-danger">
-              <h5>Error: Formulario no inicializado</h5>
-              <p>El formulario no se ha podido inicializar correctamente. Por favor, recarga la página.</p>
+              <h5>{{ 'cases.form.formErrorTitle' | transloco }}</h5>
+              <p>{{ 'cases.form.formErrorHint' | transloco }}</p>
             </div>
           }
         </div>

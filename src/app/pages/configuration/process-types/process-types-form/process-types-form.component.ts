@@ -1,3 +1,4 @@
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
@@ -8,7 +9,7 @@ import { NotificationService } from '../../../../core/services/notification.serv
 @Component({
   selector: 'app-process-types-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslocoModule],
   templateUrl: './process-types-form.component.html',
   styleUrl: './process-types-form.component.scss',
 })
@@ -16,6 +17,7 @@ export class ProcessTypesFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly processTypeService = inject(ProcessTypeService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -54,7 +56,7 @@ export class ProcessTypesFormComponent implements OnInit {
         this.isLoading = false;
       },
       error: () => {
-        this.notificationService.showError('Error al cargar el tipo de proceso');
+        this.notificationService.showError(this.translocoService.translate('catalogs.loadError'));
         this.router.navigate(['/configuration/process-types']);
         this.isLoading = false;
       },
@@ -77,12 +79,12 @@ export class ProcessTypesFormComponent implements OnInit {
     request.subscribe({
       next: () => {
         this.notificationService.showSuccess(
-          this.isEditMode ? 'Tipo de proceso actualizado correctamente' : 'Tipo de proceso creado correctamente'
+          this.isEditMode ? this.translocoService.translate('catalogs.updated') : this.translocoService.translate('catalogs.created')
         );
         this.router.navigate(['/configuration/process-types']);
       },
       error: () => {
-        this.notificationService.showError('Error al guardar el tipo de proceso');
+        this.notificationService.showError(this.translocoService.translate('catalogs.saveError'));
         this.isSubmitting = false;
       },
     });

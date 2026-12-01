@@ -153,7 +153,7 @@ export class ParticipantListComponent implements OnInit, OnDestroy {
     const currentUser = this.authService.currentUser();
 
     if (!currentUser || !currentUser.id) {
-      this.notificationService.showError('No se pudo obtener la información del usuario');
+      this.notificationService.showError(this.translocoService.translate('usersUi.userInfoError'));
       this.isLoading = false;
       this.searchForm.get('searchTerm')?.enable({ emitEvent: false });
       return;
@@ -170,7 +170,7 @@ export class ParticipantListComponent implements OnInit, OnDestroy {
           .pipe(map((response) => response.data.participants));
 
     if (!participantsRequest) {
-      this.notificationService.showError('No se pudo obtener el país asignado al usuario');
+      this.notificationService.showError(this.translocoService.translate('usersUi.userCountryError'));
       this.isLoading = false;
       this.searchForm.get('searchTerm')?.enable({ emitEvent: false });
       return;

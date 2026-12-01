@@ -27,7 +27,7 @@
               [disabled]="isUploadingAvatar"
               (click)="avatarInput.click()"
               joyrideStep="avatarChangeStep"
-              title="Cambiar foto"
+              [title]="'usersUi.changePhoto' | transloco"
               text="Pulsa este botón y elige una imagen JPG, PNG o WebP. Se recorta sola y aparecerá en el menú. Puedes cambiarla o quitarla cuando quieras."
               stepPosition="bottom"
             >
@@ -36,15 +36,15 @@
               } @else {
                 <i class="mdi mdi-camera me-1"></i>
               }
-              Cambiar foto
+              {{ 'usersUi.changePhoto' | transloco }}
             </button>
             @if (profileAvatar.url()) {
               <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="isUploadingAvatar" (click)="removeAvatar()">
-                <i class="mdi mdi-delete-outline me-1"></i>Quitar
+                <i class="mdi mdi-delete-outline me-1"></i>{{ 'usersUi.removePhoto' | transloco }}
               </button>
             }
             <button type="button" class="btn btn-link btn-sm text-muted" (click)="avatarTour.start()">
-              <i class="mdi mdi-help-circle-outline me-1"></i>Ver guía
+              <i class="mdi mdi-help-circle-outline me-1"></i>{{ 'usersUi.viewGuide' | transloco }}
             </button>
           </div>
           <div class="ms-auto">

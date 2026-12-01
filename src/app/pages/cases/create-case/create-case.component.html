@@ -155,9 +155,9 @@
                     <i class="mdi mdi-account-supervisor-circle-outline"></i>
                   </div>
                   <div class="case-discussion-entry-card__content">
-                    <h6 class="mb-1">Discusión de Casos con el Supervisor</h6>
+                    <h6 class="mb-1">{{ 'cases.form.discussionsTitle' | transloco }}</h6>
                     <p class="text-muted mb-0">
-                      Accede al listado de discusiones del caso, crea una nueva o consulta el PDF disponible.
+                      {{ 'cases.form.discussionsHint' | transloco }}
                     </p>
                   </div>
                   <div class="case-discussion-entry-card__actions">
@@ -165,14 +165,14 @@
                       class="btn btn-outline-primary btn-sm rounded-pill px-3"
                       [routerLink]="['/cases', caseId, 'discussions']"
                     >
-                      Ver discusiones
+                      {{ 'cases.form.viewDiscussions' | transloco }}
                     </a>
                     @if (!isViewMode) {
                       <a
                         class="btn btn-primary btn-sm rounded-pill px-3"
                         [routerLink]="['/cases', caseId, 'discussions', 'new']"
                       >
-                        Nueva discusión
+                        {{ 'cases.form.newDiscussion' | transloco }}
                       </a>
                     }
                   </div>
@@ -187,13 +187,12 @@
                   context="CONSENT"
                   [readOnly]="isViewMode || isCaseClosed"
                   [showSignedAt]="true"
-                  title="Documentación y Consentimientos"
+                  [title]="'cases.form.documentsTitle' | transloco"
                   description="En esta sección se registran los documentos firmados por el participante como parte de su proceso de atención y participación en OOTS."
                 ></app-case-attachments>
               } @else {
                 <div class="alert alert-light border small">
-                  <strong>Documentación y Consentimientos:</strong> guarde el caso para poder adjuntar los documentos
-                  firmados por el participante.
+                  <strong>{{ 'cases.form.documentsTitleColon' | transloco }}</strong> {{ 'cases.form.documentsSaveFirst' | transloco }}
                 </div>
               }
               <form [formGroup]="caseForm" (ngSubmit)="onSubmit()" novalidate>
@@ -296,7 +295,7 @@
                                           [id]="'age_' + i"
                                           class="form-control"
                                           formControlName="age"
-                                          placeholder="Ej: 25"
+                                          [placeholder]="'cases.form.ageExample' | transloco"
                                         />
                                       </div>
                                     </div>
@@ -775,8 +774,7 @@
                                 <div class="d-flex align-items-center mb-3">
                                   <i class="mdi mdi-lock-outline fs-4 me-3"></i>
                                   <div>
-                                    <strong>Caso cerrado</strong> — El proceso de ayuda fue culminado. No se puede
-                                    continuar con el registro.
+                                    <strong>{{ 'cases.form.closedCase' | transloco }}</strong> {{ 'cases.form.closedCaseHint' | transloco }}
                                   </div>
                                 </div>
                                 <div class="d-flex gap-2 flex-wrap">
@@ -785,14 +783,14 @@
                                     class="btn btn-secondary btn-sm"
                                     (click)="router.navigate(['/dashboard'])"
                                   >
-                                    <i class="mdi mdi-home-outline me-1"></i>Volver al inicio
+                                    <i class="mdi mdi-home-outline me-1"></i>{{ 'app.backToHome' | transloco }}
                                   </button>
                                   <button
                                     type="button"
                                     class="btn btn-info btn-sm"
                                     (click)="router.navigate(['/cases/detail', caseId])"
                                   >
-                                    <i class="mdi mdi-eye-outline me-1"></i>Ver el caso
+                                    <i class="mdi mdi-eye-outline me-1"></i>{{ 'cases.form.viewCase' | transloco }}
                                   </button>
                                   <button type="button" class="btn btn-danger btn-sm" (click)="downloadCasePdf()">
                                     <i class="mdi mdi-file-pdf-box me-1"></i
@@ -911,12 +909,12 @@
                                           [caseId]="caseId"
                                           context="FOLLOW_UP_REFERRAL"
                                           [readOnly]="isViewMode || isCaseClosed"
-                                          title="Documentos del referido"
+                                          [title]="'cases.form.referralDocuments' | transloco"
                                           description="Adjunte los documentos relacionados con el referido (PDF o Word)."
                                         ></app-case-attachments>
                                       } @else {
                                         <p class="small text-muted mb-0">
-                                          Guarde el caso para poder adjuntar documentos del referido.
+                                          {{ 'cases.form.referralDocumentsSaveFirst' | transloco }}
                                         </p>
                                       }
                                     </div>
@@ -987,7 +985,7 @@
                             @if (caseForm.get('followUpPlan')?.invalid && caseForm.get('followUpPlan')?.touched) {
                               <div class="alert alert-danger d-flex align-items-center py-2 mt-2">
                                 <i class="mdi mdi-alert-circle-outline me-2"></i>
-                                Debe seleccionar al menos una opción del plan a seguir.
+                                {{ 'cases.form.followUpRequired' | transloco }}
                               </div>
                             }
                           </div>
@@ -1044,7 +1042,7 @@
                               <div class="card-body">
                                 <p class="fw-semibold mb-3">
                                   <i class="mdi mdi-help-circle-outline me-1 text-primary"></i>
-                                  ¿El participante tiene un historial de salud física?
+                                  {{ 'cases.form.hasPhysicalHistory' | transloco }}
                                 </p>
                                 <div class="d-flex gap-4">
                                   <div class="form-check">
@@ -1055,7 +1053,7 @@
                                       formControlName="hasPhysicalHistory"
                                       [value]="false"
                                     />
-                                    <label class="form-check-label" for="physicalHistoryNo">No</label>
+                                    <label class="form-check-label" for="physicalHistoryNo">{{ 'cases.no' | transloco }}</label>
                                   </div>
                                   <div class="form-check">
                                     <input
@@ -1065,7 +1063,7 @@
                                       formControlName="hasPhysicalHistory"
                                       [value]="true"
                                     />
-                                    <label class="form-check-label" for="physicalHistoryYes">Sí</label>
+                                    <label class="form-check-label" for="physicalHistoryYes">{{ 'cases.yes' | transloco }}</label>
                                   </div>
                                 </div>
                               </div>
@@ -1097,7 +1095,7 @@
                                       >
                                         <span class="fw-semibold text-primary">
                                           <i class="mdi mdi-medical-bag me-2"></i>
-                                          Condición Física #{{ $index + 1 }}
+                                          {{ 'cases.form.physicalCondition' | transloco }}{{ $index + 1 }}
                                         </span>
                                         @if (!isViewMode) {
                                           <button
@@ -1106,7 +1104,7 @@
                                             (click)="removePhysicalCondition($index)"
                                             [title]="'cases.physicalHealth.removeConditionTitle' | transloco"
                                           >
-                                            <i class="mdi mdi-delete-outline me-1"></i>Eliminar
+                                            <i class="mdi mdi-delete-outline me-1"></i>{{ 'app.delete' | transloco }}
                                           </button>
                                         }
                                       </div>
@@ -1194,30 +1192,30 @@
                             <div class="card-header bg-opacity-10 border-0 py-2 px-3">
                               <span class="fw-semibold text-primary">
                                 <i class="mdi mdi-account-group me-2"></i>
-                                Historial Familiar de Condiciones Físicas
+                                {{ 'cases.form.familyPhysicalHistory' | transloco }}
                               </span>
                             </div>
                             <div class="card-body px-3 py-3">
                               <p class="text-muted small mb-3">
-                                Este historial se registra una sola vez para el participante.
+                                {{ 'cases.form.familyHistoryOnce' | transloco }}
                               </p>
                               <div class="row g-3">
                                 <div class="col-md-6">
-                                  <label class="form-label small text-muted">Familia paterna</label>
+                                  <label class="form-label small text-muted">{{ 'cases.form.paternalFamily' | transloco }}</label>
                                   <textarea
                                     class="form-control"
                                     formControlName="physicalFamilyHistoryFather"
                                     rows="3"
-                                    placeholder="Ej: Padre con diabetes tipo 2..."
+                                    [placeholder]="'cases.form.paternalPhysicalExample' | transloco"
                                   ></textarea>
                                 </div>
                                 <div class="col-md-6">
-                                  <label class="form-label small text-muted">Familia materna</label>
+                                  <label class="form-label small text-muted">{{ 'cases.form.maternalFamily' | transloco }}</label>
                                   <textarea
                                     class="form-control"
                                     formControlName="physicalFamilyHistoryMother"
                                     rows="3"
-                                    placeholder="Ej: Madre con hipertensión..."
+                                    [placeholder]="'cases.form.maternalPhysicalExample' | transloco"
                                   ></textarea>
                                 </div>
                               </div>
@@ -1271,7 +1269,7 @@
                               <div class="card-body">
                                 <p class="fw-semibold mb-3">
                                   <i class="mdi mdi-help-circle-outline me-1 text-primary"></i>
-                                  ¿El participante tiene un historial de salud mental?
+                                  {{ 'cases.form.hasMentalHistory' | transloco }}
                                 </p>
                                 <div class="d-flex gap-4">
                                   <div class="form-check">
@@ -1282,7 +1280,7 @@
                                       formControlName="hasMentalHistory"
                                       [value]="false"
                                     />
-                                    <label class="form-check-label" for="mentalHistoryNo">No</label>
+                                    <label class="form-check-label" for="mentalHistoryNo">{{ 'cases.no' | transloco }}</label>
                                   </div>
                                   <div class="form-check">
                                     <input
@@ -1292,7 +1290,7 @@
                                       formControlName="hasMentalHistory"
                                       [value]="true"
                                     />
-                                    <label class="form-check-label" for="mentalHistoryYes">Sí</label>
+                                    <label class="form-check-label" for="mentalHistoryYes">{{ 'cases.yes' | transloco }}</label>
                                   </div>
                                 </div>
                               </div>
@@ -1324,16 +1322,16 @@
                                       >
                                         <span class="fw-semibold text-primary">
                                           <i class="mdi mdi-head-heart-outline me-2"></i>
-                                          Condición Mental #{{ $index + 1 }}
+                                          {{ 'cases.form.mentalCondition' | transloco }}{{ $index + 1 }}
                                         </span>
                                         @if (!isViewMode) {
                                           <button
                                             type="button"
                                             class="btn btn-sm btn-outline-danger"
                                             (click)="removeMentalCondition($index)"
-                                            title="Eliminar condición"
+                                            [title]="'cases.form.deleteCondition' | transloco"
                                           >
-                                            <i class="mdi mdi-delete-outline me-1"></i>Eliminar
+                                            <i class="mdi mdi-delete-outline me-1"></i>{{ 'app.delete' | transloco }}
                                           </button>
                                         }
                                       </div>
@@ -1344,13 +1342,13 @@
                                         <div class="mb-3">
                                           <label class="form-label fw-semibold text-secondary small text-uppercase">
                                             <i class="mdi mdi-brain me-1"></i>
-                                            Historial mental del participante
+                                            {{ 'cases.form.mentalHistory' | transloco }}
                                           </label>
                                           <textarea
                                             class="form-control"
                                             formControlName="condition"
                                             rows="2"
-                                            placeholder="Ej: Depresión, Ansiedad, Bipolaridad..."
+                                            [placeholder]="'cases.form.mentalExample' | transloco"
                                           ></textarea>
                                         </div>
 
@@ -1361,7 +1359,7 @@
                                               class="form-label fw-semibold text-secondary small text-uppercase mb-0"
                                             >
                                               <i class="mdi mdi-pill me-1"></i>
-                                              ¿Actualmente recibe Tratamiento?
+                                              {{ 'cases.form.inTreatment' | transloco }}
                                             </label>
                                             <div class="form-check form-switch mb-0">
                                               <input
@@ -1383,7 +1381,7 @@
                                               class="form-control"
                                               formControlName="treatmentDetails"
                                               rows="2"
-                                              placeholder="Medicamentos y/o terapia..."
+                                              [placeholder]="'cases.form.treatmentPlaceholder' | transloco"
                                             ></textarea>
                                           }
                                         </div>
@@ -1392,13 +1390,13 @@
                                         <div class="mb-0">
                                           <label class="form-label fw-semibold text-secondary small text-uppercase">
                                             <i class="mdi mdi-note-text-outline me-1"></i>
-                                            Observaciones
+                                            {{ 'cases.observations' | transloco }}
                                           </label>
                                           <textarea
                                             class="form-control"
                                             formControlName="observations"
                                             rows="2"
-                                            placeholder="Observaciones adicionales..."
+                                            [placeholder]="'cases.form.additionalObservationsPlaceholder' | transloco"
                                           ></textarea>
                                         </div>
                                       </div>
@@ -1420,30 +1418,30 @@
                             <div class="card-header bg-opacity-10 border-0 py-2 px-3">
                               <span class="fw-semibold text-primary">
                                 <i class="mdi mdi-account-group me-2"></i>
-                                Historial Familiar de Condiciones Mentales
+                                {{ 'cases.form.familyMentalHistory' | transloco }}
                               </span>
                             </div>
                             <div class="card-body px-3 py-3">
                               <p class="text-muted small mb-3">
-                                Este historial se registra una sola vez para el participante.
+                                {{ 'cases.form.familyHistoryOnce' | transloco }}
                               </p>
                               <div class="row g-3">
                                 <div class="col-md-6">
-                                  <label class="form-label small text-muted">Familia paterna</label>
+                                  <label class="form-label small text-muted">{{ 'cases.form.paternalFamily' | transloco }}</label>
                                   <textarea
                                     class="form-control"
                                     formControlName="mentalFamilyHistoryFather"
                                     rows="3"
-                                    placeholder="Ej: Padre con tendencia al aislamiento social..."
+                                    [placeholder]="'cases.form.paternalMentalExample' | transloco"
                                   ></textarea>
                                 </div>
                                 <div class="col-md-6">
-                                  <label class="form-label small text-muted">Familia materna</label>
+                                  <label class="form-label small text-muted">{{ 'cases.form.maternalFamily' | transloco }}</label>
                                   <textarea
                                     class="form-control"
                                     formControlName="mentalFamilyHistoryMother"
                                     rows="3"
-                                    placeholder="Ej: Madre con episodios de depresión..."
+                                    [placeholder]="'cases.form.maternalMentalExample' | transloco"
                                   ></textarea>
                                 </div>
                               </div>
@@ -1453,12 +1451,12 @@
                           <ul class="list-inline mb-0 wizard">
                             <li class="previous list-inline-item">
                               <button type="button" class="btn btn-secondary" (click)="goToPreviousStep()">
-                                <i class="mdi mdi-arrow-left me-1"></i>Anterior
+                                <i class="mdi mdi-arrow-left me-1"></i>{{ 'app.previous' | transloco }}
                               </button>
                             </li>
                             <li class="next list-inline-item float-end">
                               <button type="button" class="btn btn-primary" (click)="goToNextStep()">
-                                Siguiente<i class="mdi mdi-arrow-right ms-1"></i>
+                                {{ 'app.next' | transloco }}<i class="mdi mdi-arrow-right ms-1"></i>
                               </button>
                             </li>
                           </ul>
@@ -1469,7 +1467,7 @@
                       <li [ngbNavItem]="9">
                         <a ngbNavLink class="rounded-0 pt-2 pb-2">
                           <i class="mdi mdi-clipboard-text-multiple me-1"></i>
-                          <span class="d-none d-sm-inline">Ponderación</span>
+                          <span class="d-none d-sm-inline">{{ 'cases.form.assessment' | transloco }}</span>
                         </a>
                         <ng-template ngbNavContent>
                           <p>
@@ -1487,7 +1485,7 @@
                             <div class="mb-4">
                               <h4 class="mb-3">
                                 <i class="mdi mdi-scale-balance text-primary me-2"></i>
-                                PONDERACIÓN
+                                {{ 'cases.form.assessmentUpper' | transloco }}
                               </h4>
                             </div>
 
@@ -1496,14 +1494,14 @@
                               <div class="card-body">
                                 <label class="form-label fw-semibold obligatorio">
                                   <i class="mdi mdi-text-box-outline text-info me-1"></i>
-                                  DESCRIPCIÓN GENERAL DEL MOTIVO DE CONSULTA
+                                  {{ 'cases.form.assessmentReasonTitle' | transloco }}
                                 </label>
-                                <p class="text-muted small mb-2">Describa la situación identificada</p>
+                                <p class="text-muted small mb-2">{{ 'cases.form.assessmentReasonHint' | transloco }}</p>
                                 <textarea
                                   formControlName="generalDescription"
                                   class="form-control"
                                   rows="5"
-                                  placeholder="Describa de manera detallada la situación que motivó la consulta..."
+                                  [placeholder]="'cases.form.assessmentReasonPlaceholder' | transloco"
                                   [class.is-invalid]="hasFieldError('assessment.generalDescription')"
                                 ></textarea>
                                 @if (hasFieldError('assessment.generalDescription')) {
@@ -1519,14 +1517,14 @@
                               <div class="card-body">
                                 <label class="form-label fw-semibold obligatorio">
                                   <i class="mdi mdi-thumb-up-outline text-success me-1"></i>
-                                  FACTORES CONCURRENTES
+                                  {{ 'cases.form.concurrentFactorsTitle' | transloco }}
                                 </label>
-                                <p class="text-muted small mb-2">Describa las condiciones favorables que identifica</p>
+                                <p class="text-muted small mb-2">{{ 'cases.form.concurrentFactorsHint' | transloco }}</p>
                                 <textarea
                                   formControlName="concurrentFactors"
                                   class="form-control"
                                   rows="5"
-                                  placeholder="Factores positivos: apoyo familiar, recursos disponibles, fortalezas personales..."
+                                  [placeholder]="'cases.form.concurrentFactorsPlaceholder' | transloco"
                                   [class.is-invalid]="hasFieldError('assessment.concurrentFactors')"
                                 ></textarea>
                                 @if (hasFieldError('assessment.concurrentFactors')) {
@@ -1542,16 +1540,16 @@
                               <div class="card-body">
                                 <label class="form-label fw-semibold obligatorio">
                                   <i class="mdi mdi-alert-circle-outline text-danger me-1"></i>
-                                  FACTORES CRÍTICOS
+                                  {{ 'cases.form.criticalFactorsTitle' | transloco }}
                                 </label>
                                 <p class="text-muted small mb-2">
-                                  Describa condiciones que no favorecen el proceso de ayuda
+                                  {{ 'cases.form.criticalFactorsHint' | transloco }}
                                 </p>
                                 <textarea
                                   formControlName="criticalFactors"
                                   class="form-control"
                                   rows="5"
-                                  placeholder="Obstáculos identificados: falta de recursos, resistencia al cambio, situaciones de riesgo..."
+                                  [placeholder]="'cases.form.criticalFactorsPlaceholder' | transloco"
                                   [class.is-invalid]="hasFieldError('assessment.criticalFactors')"
                                 ></textarea>
                                 @if (hasFieldError('assessment.criticalFactors')) {
@@ -1567,16 +1565,16 @@
                               <div class="card-body">
                                 <label class="form-label fw-semibold obligatorio">
                                   <i class="mdi mdi-book-open-variant text-primary me-1"></i>
-                                  ANÁLISIS DEL PROBLEMA DESDE UN MARCO TEÓRICO
+                                  {{ 'cases.form.theoryTitle' | transloco }}
                                 </label>
                                 <p class="text-muted small mb-2">
-                                  Indique el enfoque teórico desde el cual abordará el proceso de ayuda
+                                  {{ 'cases.form.theoryHint' | transloco }}
                                 </p>
                                 <textarea
                                   formControlName="theoreticalFramework"
                                   class="form-control"
                                   rows="5"
-                                  placeholder="Marco teórico de referencia: enfoque sistémico, cognitivo-conductual, humanista, etc..."
+                                  [placeholder]="'cases.form.theoryPlaceholder' | transloco"
                                   [class.is-invalid]="hasFieldError('assessment.theoreticalFramework')"
                                 ></textarea>
                                 @if (hasFieldError('assessment.theoreticalFramework')) {
@@ -1591,12 +1589,12 @@
                           <ul class="list-inline mb-0 wizard">
                             <li class="previous list-inline-item">
                               <button type="button" class="btn btn-secondary" (click)="goToPreviousStep()">
-                                <i class="mdi mdi-arrow-left me-1"></i>Anterior
+                                <i class="mdi mdi-arrow-left me-1"></i>{{ 'app.previous' | transloco }}
                               </button>
                             </li>
                             <li class="next list-inline-item float-end">
                               <button type="button" class="btn btn-primary" (click)="goToNextStep()">
-                                Siguiente<i class="mdi mdi-arrow-right ms-1"></i>
+                                {{ 'app.next' | transloco }}<i class="mdi mdi-arrow-right ms-1"></i>
                               </button>
                             </li>
                           </ul>
@@ -1607,7 +1605,7 @@
                       <li [ngbNavItem]="10">
                         <a ngbNavLink class="rounded-0 pt-2 pb-2">
                           <i class="mdi mdi-clipboard-list-outline me-1"></i>
-                          <span class="d-none d-sm-inline">Plan de Intervención</span>
+                          <span class="d-none d-sm-inline">{{ 'cases.form.interventionPlan' | transloco }}</span>
                         </a>
                         <ng-template ngbNavContent>
                           <p>
@@ -1625,7 +1623,7 @@
                             <div class="mb-4">
                               <h4 class="mb-3">
                                 <i class="mdi mdi-calendar-check text-primary me-2"></i>
-                                PLAN DE INTERVENCIÓN
+                                {{ 'cases.form.interventionPlanUpper' | transloco }}
                               </h4>
 
                               @if (caseId && hasInterventionPlanDocument) {
@@ -1670,20 +1668,20 @@
                               <div class="alert alert-light border-start border-primary border-3 mb-4">
                                 <p class="fw-semibold mb-2">
                                   <i class="mdi mdi-information-outline text-primary me-1"></i>
-                                  Cada meta debe contener:
+                                  {{ 'cases.form.goalMustContain' | transloco }}
                                 </p>
                                 <ul class="mb-0 ps-3">
-                                  <li>Los <strong>objetivos</strong> pueden ser varios</li>
-                                  <li><strong>Actividades</strong></li>
-                                  <li><strong>Tiempo</strong></li>
-                                  <li><strong>Persona responsable</strong></li>
-                                  <li><strong>Criterio de Evaluación</strong></li>
+                                  <li>{{ 'cases.form.goalHintThe' | transloco }} <strong>{{ 'cases.form.goalHintObjectives' | transloco }}</strong> {{ 'cases.form.goalHintMany' | transloco }}</li>
+                                  <li><strong>{{ 'cases.form.activities' | transloco }}</strong></li>
+                                  <li><strong>{{ 'cases.form.time' | transloco }}</strong></li>
+                                  <li><strong>{{ 'cases.form.responsiblePersonLower' | transloco }}</strong></li>
+                                  <li><strong>{{ 'cases.form.evaluationCriteria' | transloco }}</strong></li>
                                 </ul>
                               </div>
 
                               @if (!isViewMode) {
                                 <button type="button" class="btn btn-success btn-sm" (click)="addIntervention()">
-                                  <i class="mdi mdi-plus-circle me-1"></i>Agregar Meta
+                                  <i class="mdi mdi-plus-circle me-1"></i>{{ 'cases.form.addGoal' | transloco }}
                                 </button>
                               }
                             </div>
@@ -1699,16 +1697,16 @@
                                     >
                                       <span class="fw-semibold text-primary">
                                         <i class="mdi mdi-calendar-check me-2"></i>
-                                        Meta #{{ $index + 1 }}
+                                        {{ 'cases.form.goalNumber' | transloco }}{{ $index + 1 }}
                                       </span>
                                       @if (!isViewMode) {
                                         <button
                                           type="button"
                                           class="btn btn-sm btn-outline-danger"
                                           (click)="removeIntervention($index)"
-                                          title="Eliminar intervención"
+                                          [title]="'cases.form.deleteIntervention' | transloco"
                                         >
-                                          <i class="mdi mdi-delete-outline me-1"></i>Eliminar
+                                          <i class="mdi mdi-delete-outline me-1"></i>{{ 'app.delete' | transloco }}
                                         </button>
                                       }
                                     </div>
@@ -1719,13 +1717,13 @@
                                       <div class="mb-3">
                                         <label class="form-label fw-semibold text-secondary small text-uppercase">
                                           <i class="mdi mdi-flag-outline me-1"></i>
-                                          Meta
+                                          {{ 'cases.form.goal' | transloco }}
                                         </label>
                                         <textarea
                                           formControlName="goals"
                                           class="form-control"
                                           rows="2"
-                                          placeholder="Metas a alcanzar..."
+                                          [placeholder]="'cases.form.goalPlaceholder' | transloco"
                                         ></textarea>
                                       </div>
 
@@ -1733,13 +1731,13 @@
                                       <div class="mb-3">
                                         <label class="form-label fw-semibold text-secondary small text-uppercase">
                                           <i class="mdi mdi-target me-1"></i>
-                                          Objetivos
+                                          {{ 'cases.form.objectives' | transloco }}
                                         </label>
                                         <textarea
                                           formControlName="objectives"
                                           class="form-control"
                                           rows="2"
-                                          placeholder="Objetivos específicos..."
+                                          [placeholder]="'cases.form.objectivesPlaceholder' | transloco"
                                         ></textarea>
                                       </div>
 
@@ -1747,13 +1745,13 @@
                                       <div class="mb-3">
                                         <label class="form-label fw-semibold text-secondary small text-uppercase">
                                           <i class="mdi mdi-clipboard-list-outline me-1"></i>
-                                          Actividades o técnicas
+                                          {{ 'cases.form.activitiesOrTechniques' | transloco }}
                                         </label>
                                         <textarea
                                           formControlName="activities"
                                           class="form-control"
                                           rows="2"
-                                          placeholder="Actividades o técnicas a implementar..."
+                                          [placeholder]="'cases.form.activitiesPlaceholder' | transloco"
                                         ></textarea>
                                       </div>
 
@@ -1762,25 +1760,25 @@
                                         <div class="col-md-6">
                                           <label class="form-label fw-semibold text-secondary small text-uppercase">
                                             <i class="mdi mdi-clock-outline me-1"></i>
-                                            Tiempo
+                                            {{ 'cases.form.time' | transloco }}
                                           </label>
                                           <input
                                             type="text"
                                             formControlName="timeframe"
                                             class="form-control"
-                                            placeholder="Ej: 3 meses"
+                                            [placeholder]="'cases.form.timeExample' | transloco"
                                           />
                                         </div>
                                         <div class="col-md-6">
                                           <label class="form-label fw-semibold text-secondary small text-uppercase">
                                             <i class="mdi mdi-account-outline me-1"></i>
-                                            Persona Responsable
+                                            {{ 'cases.form.responsiblePerson' | transloco }}
                                           </label>
                                           <input
                                             type="text"
                                             formControlName="responsiblePerson"
                                             class="form-control"
-                                            placeholder="Nombre del responsable"
+                                            [placeholder]="'cases.form.responsiblePlaceholder' | transloco"
                                           />
                                         </div>
                                       </div>
@@ -1789,13 +1787,13 @@
                                       <div class="mb-0">
                                         <label class="form-label fw-semibold text-secondary small text-uppercase">
                                           <i class="mdi mdi-check-circle-outline me-1"></i>
-                                          Criterio de Evaluación
+                                          {{ 'cases.form.evaluationCriteria' | transloco }}
                                         </label>
                                         <textarea
                                           formControlName="evaluationCriteria"
                                           class="form-control"
                                           rows="2"
-                                          placeholder="Criterios para evaluar el progreso..."
+                                          [placeholder]="'cases.form.evaluationPlaceholder' | transloco"
                                         ></textarea>
                                       </div>
                                     </div>
@@ -1804,7 +1802,7 @@
                               } @else {
                                 <div class="alert alert-info">
                                   <i class="mdi mdi-information me-2"></i>
-                                  No hay intervenciones agregadas. Haga clic en "Agregar Intervención" para comenzar.
+                                  {{ 'cases.form.noInterventions' | transloco }}
                                 </div>
                               }
                             </div>
@@ -1813,12 +1811,12 @@
                           <ul class="list-inline mb-0 wizard mt-4">
                             <li class="previous list-inline-item">
                               <button type="button" class="btn btn-secondary" (click)="goToPreviousStep()">
-                                <i class="mdi mdi-arrow-left me-1"></i>Anterior
+                                <i class="mdi mdi-arrow-left me-1"></i>{{ 'app.previous' | transloco }}
                               </button>
                             </li>
                             <li class="next list-inline-item float-end">
                               <button type="button" class="btn btn-primary" (click)="goToNextStep()">
-                                Siguiente<i class="mdi mdi-arrow-right ms-1"></i>
+                                {{ 'app.next' | transloco }}<i class="mdi mdi-arrow-right ms-1"></i>
                               </button>
                             </li>
                           </ul>
@@ -1830,7 +1828,7 @@
                     <li [ngbNavItem]="11">
                       <a ngbNavLink class="rounded-0 pt-2 pb-2">
                         <i class="mdi mdi-file-document-edit me-1"></i>
-                        <span class="d-none d-sm-inline">Notas de Progreso</span>
+                        <span class="d-none d-sm-inline">{{ 'cases.form.progressNotes' | transloco }}</span>
                       </a>
                       <ng-template ngbNavContent>
                         <p>
@@ -1848,12 +1846,12 @@
                           <div class="mb-4">
                             <h4 class="mb-3">
                               <i class="mdi mdi-clipboard-text text-primary me-2"></i>
-                              IV. NOTAS DE PROGRESO
+                              {{ 'cases.form.progressNotesUpper' | transloco }}
                             </h4>
-                            <p class="text-muted mb-3">Registre las intervenciones realizadas</p>
+                            <p class="text-muted mb-3">{{ 'cases.form.progressNotesHint' | transloco }}</p>
                             @if (!isViewMode) {
                               <button type="button" class="btn btn-success btn-sm" (click)="addProgressNote()">
-                                <i class="mdi mdi-plus-circle me-1"></i>Agregar Nota de Progreso
+                                <i class="mdi mdi-plus-circle me-1"></i>{{ 'cases.form.addProgressNote' | transloco }}
                               </button>
                             }
                           </div>
@@ -1861,7 +1859,7 @@
                           @if (progressNotesArray.length === 0) {
                             <div class="alert alert-info">
                               <i class="mdi mdi-information me-2"></i>
-                              No hay notas de progreso agregadas. Haga clic en "Agregar Nota de Progreso" para comenzar.
+                              {{ 'cases.form.noProgressNotes' | transloco }}
                             </div>
                           }
 
@@ -1883,10 +1881,10 @@
                                         "
                                       ></i>
                                       <i class="mdi mdi-file-document-edit me-2"></i>
-                                      Nota de Progreso #{{ i + 1 }}
+                                      {{ 'cases.form.progressNoteNumber' | transloco }}{{ i + 1 }}
                                       @if (hasProgressNoteId(note)) {
                                         <span class="badge bg-secondary-subtle text-secondary ms-2">
-                                          <i class="mdi mdi-lock-outline me-1"></i>Guardada
+                                          <i class="mdi mdi-lock-outline me-1"></i>{{ 'cases.form.noteSaved' | transloco }}
                                         </span>
                                       }
                                     </span>
@@ -1910,7 +1908,7 @@
                                           </span>
                                         } @else {
                                           <span class="ms-2 text-danger">
-                                            <i class="mdi mdi-account-off-outline me-1"></i>No asistió
+                                            <i class="mdi mdi-account-off-outline me-1"></i>{{ 'cases.form.didNotAttend' | transloco }}
                                           </span>
                                         }
                                       </div>
@@ -1922,7 +1920,7 @@
                                         type="button"
                                         class="btn btn-sm btn-warning"
                                         [disabled]="isSavingProgressNotes"
-                                        title="Guardar"
+                                        [title]="'app.save' | transloco"
                                         (click)="saveProgressNotes()"
                                       >
                                         @if (isSavingProgressNotes) {
@@ -1967,7 +1965,7 @@
                                         type="button"
                                         class="btn btn-sm btn-outline-danger"
                                         (click)="removeProgressNote(i)"
-                                        title="Eliminar nota"
+                                        [title]="'cases.form.deleteNote' | transloco"
                                       >
                                         <i class="mdi mdi-delete-outline"></i>
                                       </button>
@@ -1986,14 +1984,12 @@
                                           formControlName="attended"
                                         />
                                         <label class="form-check-label fw-semibold" for="attended-{{ i }}">
-                                          Asistió a la cita
+                                          {{ 'cases.form.attended' | transloco }}
                                         </label>
                                       </div>
                                       <small class="text-muted d-block">
                                         <i class="mdi mdi-information-outline me-1"></i>
-                                        Deje esta opción activada si la sesión se realizó con normalidad. Desactívela
-                                        únicamente si el participante no asistió a la cita programada; en ese caso solo
-                                        deberá indicar el motivo de la inasistencia.
+                                        {{ 'cases.form.attendedHint' | transloco }}
                                       </small>
                                     </div>
 
@@ -2001,20 +1997,20 @@
                                       <div class="row mb-3">
                                         <div class="col-md-6">
                                           <label class="form-label fw-semibold text-secondary small text-uppercase">
-                                            <i class="mdi mdi-calendar me-1"></i>Fecha
+                                            <i class="mdi mdi-calendar me-1"></i>{{ 'cases.form.date' | transloco }}
                                           </label>
                                           <input type="date" formControlName="startDate" class="form-control" />
                                         </div>
                                         <div class="col-md-6">
                                           <label class="form-label fw-semibold text-secondary small text-uppercase">
-                                            <i class="mdi mdi-clock-outline me-1"></i>Hora
+                                            <i class="mdi mdi-clock-outline me-1"></i>{{ 'cases.form.hour' | transloco }}
                                           </label>
                                           <input type="time" formControlName="startTime" class="form-control" />
                                         </div>
                                       </div>
                                       <div class="mb-0">
                                         <label class="form-label fw-semibold text-secondary small text-uppercase">
-                                          <i class="mdi mdi-account-off-outline me-1"></i>Motivo de Inasistencia
+                                          <i class="mdi mdi-account-off-outline me-1"></i>{{ 'cases.form.absenceReason' | transloco }}
                                         </label>
                                         <textarea
                                           formControlName="absenceReason"
@@ -2023,20 +2019,20 @@
                                             hasFieldError('progressNotes.notes.' + i + '.absenceReason')
                                           "
                                           rows="3"
-                                          placeholder="Explique por qué el participante no asistió a la cita..."
+                                          [placeholder]="'cases.form.absenceReasonPlaceholder' | transloco"
                                         ></textarea>
                                       </div>
                                     } @else {
                                       <div class="row mb-3">
                                         <div class="col-md-6">
                                           <label class="form-label fw-semibold text-secondary small text-uppercase">
-                                            <i class="mdi mdi-calendar me-1"></i>Fecha Inicio
+                                            <i class="mdi mdi-calendar me-1"></i>{{ 'cases.form.startDate' | transloco }}
                                           </label>
                                           <input type="date" formControlName="startDate" class="form-control" />
                                         </div>
                                         <div class="col-md-6">
                                           <label class="form-label fw-semibold text-secondary small text-uppercase">
-                                            <i class="mdi mdi-clock-outline me-1"></i>Hora Inicio
+                                            <i class="mdi mdi-clock-outline me-1"></i>{{ 'cases.form.startTime' | transloco }}
                                           </label>
                                           <input type="time" formControlName="startTime" class="form-control" />
                                         </div>
@@ -2045,15 +2041,15 @@
                                       <div class="row mb-3">
                                         <div class="col-md-6">
                                           <label class="form-label fw-semibold text-secondary small text-uppercase">
-                                            <i class="mdi mdi-calendar-end me-1"></i>Fecha Fin
-                                            <span class="text-warning text-lowercase">(opcional)</span>
+                                            <i class="mdi mdi-calendar-end me-1"></i>{{ 'cases.form.endDate' | transloco }}
+                                            <span class="text-warning text-lowercase">{{ 'cases.form.optional' | transloco }}</span>
                                           </label>
                                           <input type="date" formControlName="endDate" class="form-control" />
                                         </div>
                                         <div class="col-md-6">
                                           <label class="form-label fw-semibold text-secondary small text-uppercase">
-                                            <i class="mdi mdi-clock-end me-1"></i>Hora Fin
-                                            <span class="text-warning text-lowercase">(opcional)</span>
+                                            <i class="mdi mdi-clock-end me-1"></i>{{ 'cases.form.endTime' | transloco }}
+                                            <span class="text-warning text-lowercase">{{ 'cases.form.optional' | transloco }}</span>
                                           </label>
                                           <input type="time" formControlName="endTime" class="form-control" />
                                         </div>
@@ -2062,10 +2058,10 @@
                                       <div class="row mb-3">
                                         <div class="col-md-6">
                                           <label class="form-label fw-semibold text-secondary small text-uppercase">
-                                            <i class="mdi mdi-tag-outline me-1"></i>Tipo de Abordaje
+                                            <i class="mdi mdi-tag-outline me-1"></i>{{ 'cases.form.approachType' | transloco }}
                                           </label>
                                           <select formControlName="approachTypeId" class="form-select">
-                                            <option value="" disabled selected>Seleccione un tipo de abordaje</option>
+                                            <option value="" disabled selected>{{ 'cases.form.selectApproachType' | transloco }}</option>
                                             @for (approachType of approachTypes; track approachType.id) {
                                               <option [value]="approachType.id">{{ approachType.name }}</option>
                                             }
@@ -2073,10 +2069,10 @@
                                         </div>
                                         <div class="col-md-6">
                                           <label class="form-label fw-semibold text-secondary small text-uppercase">
-                                            <i class="mdi mdi-cog-outline me-1"></i>Proceso
+                                            <i class="mdi mdi-cog-outline me-1"></i>{{ 'cases.form.process' | transloco }}
                                           </label>
                                           <select formControlName="processTypeId" class="form-select">
-                                            <option value="" disabled selected>Seleccione un proceso</option>
+                                            <option value="" disabled selected>{{ 'cases.form.selectProcess' | transloco }}</option>
                                             @for (processType of processTypes; track processType.id) {
                                               <option [value]="processType.id">{{ processType.name }}</option>
                                             }
@@ -2086,37 +2082,37 @@
 
                                       <div class="mb-3">
                                         <label class="form-label fw-semibold text-secondary small text-uppercase">
-                                          <i class="mdi mdi-text me-1"></i>Resumen de Intervención
+                                          <i class="mdi mdi-text me-1"></i>{{ 'cases.form.interventionSummary' | transloco }}
                                         </label>
                                         <textarea
                                           formControlName="summary"
                                           class="form-control"
                                           rows="3"
-                                          placeholder="Resumen de la intervención realizada..."
+                                          [placeholder]="'cases.form.interventionSummaryPlaceholder' | transloco"
                                         ></textarea>
                                       </div>
 
                                       <div class="mb-3">
                                         <label class="form-label fw-semibold text-secondary small text-uppercase">
-                                          <i class="mdi mdi-text-box-outline me-1"></i>Observaciones
+                                          <i class="mdi mdi-text-box-outline me-1"></i>{{ 'cases.observations' | transloco }}
                                         </label>
                                         <textarea
                                           formControlName="observations"
                                           class="form-control"
                                           rows="3"
-                                          placeholder="Observaciones..."
+                                          [placeholder]="'cases.form.observationsPlaceholder' | transloco"
                                         ></textarea>
                                       </div>
 
                                       <div class="mb-0">
                                         <label class="form-label fw-semibold text-secondary small text-uppercase">
-                                          <i class="mdi mdi-handshake me-1"></i>Acuerdos
+                                          <i class="mdi mdi-handshake me-1"></i>{{ 'cases.form.agreements' | transloco }}
                                         </label>
                                         <textarea
                                           formControlName="agreements"
                                           class="form-control"
                                           rows="3"
-                                          placeholder="Acuerdos establecidos..."
+                                          [placeholder]="'cases.form.agreementsPlaceholder' | transloco"
                                         ></textarea>
                                       </div>
                                     }
@@ -2131,8 +2127,7 @@
                               <div class="card-body">
                                 <p class="mb-0">
                                   <i class="mdi mdi-information-outline text-info me-1"></i>
-                                  <strong>Nota:</strong> Registre cada intervención de manera cronológica, incluyendo la
-                                  fecha, hora y detalles relevantes del proceso.
+                                  <strong>{{ 'cases.form.noteLabel' | transloco }}</strong> {{ 'cases.form.progressNotesFootnote' | transloco }}
                                 </p>
                               </div>
                             </div>
@@ -2143,13 +2138,13 @@
                           @if (!isBriefConsultation) {
                             <li class="previous list-inline-item">
                               <button type="button" class="btn btn-secondary" (click)="goToPreviousStep()">
-                                <i class="mdi mdi-arrow-left me-1"></i>Anterior
+                                <i class="mdi mdi-arrow-left me-1"></i>{{ 'app.previous' | transloco }}
                               </button>
                             </li>
                           }
                           <li class="next list-inline-item float-end">
                             <button type="button" class="btn btn-primary" (click)="goToNextStep()">
-                              Siguiente<i class="mdi mdi-arrow-right ms-1"></i>
+                              {{ 'app.next' | transloco }}<i class="mdi mdi-arrow-right ms-1"></i>
                             </button>
                           </li>
                         </ul>
@@ -2160,7 +2155,7 @@
                     <li [ngbNavItem]="12">
                       <a ngbNavLink class="rounded-0 pt-2 pb-2">
                         <i class="mdi mdi-share-variant me-1"></i>
-                        <span class="d-none d-sm-inline">Referidos</span>
+                        <span class="d-none d-sm-inline">{{ 'cases.form.referrals' | transloco }}</span>
                       </a>
                       <ng-template ngbNavContent>
                         <p>
@@ -2178,7 +2173,7 @@
                           <div class="mb-4">
                             <h4 class="mb-3">
                               <i class="mdi mdi-account-arrow-right text-primary me-2"></i>
-                              MENCIONAR Y JUSTIFICAR LOS REFERIDOS QUE SE REALIZARÁN
+                              {{ 'cases.form.referralsUpper' | transloco }}
                             </h4>
                           </div>
 
@@ -2186,17 +2181,16 @@
                             <div class="card-body">
                               <label class="form-label fw-semibold">
                                 <i class="mdi mdi-text-box-multiple text-info me-1"></i>
-                                Descripción de los Referidos y su Justificación
+                                {{ 'cases.form.referralsDescription' | transloco }}
                               </label>
                               <p class="text-muted small mb-2">
-                                Especifique a qué instituciones, organizaciones o profesionales se realizarán los
-                                referidos y explique las razones que justifican cada uno.
+                                {{ 'cases.form.referralsHint' | transloco }}
                               </p>
                               <textarea
                                 formControlName="referralsJustification"
                                 class="form-control"
                                 rows="8"
-                                placeholder="Describa los referidos que se realizarán y la justificación de cada uno. "
+                                [placeholder]="'cases.form.referralsPlaceholder' | transloco"
                                 [class.is-invalid]="hasFieldError('referrals.referralsJustification')"
                               ></textarea>
                               @if (hasFieldError('referrals.referralsJustification')) {
@@ -2213,7 +2207,7 @@
                                 [caseId]="caseId"
                                 context="REFERRAL"
                                 [readOnly]="isViewMode || isCaseClosed"
-                                title="Documentos de los referidos"
+                                [title]="'cases.form.referralsDocuments' | transloco"
                                 description="Adjunte, consulte y descargue los documentos de los referidos de este expediente."
                               ></app-case-attachments>
                             </div>
@@ -2223,13 +2217,13 @@
                             <div class="card-body">
                               <h6 class="mb-2">
                                 <i class="mdi mdi-lightbulb-on text-warning me-1"></i>
-                                Recomendaciones
+                                {{ 'cases.form.recommendations' | transloco }}
                               </h6>
                               <ul class="mb-0 small">
-                                <li>Sea específico con el nombre de la institución o profesional</li>
-                                <li>Justifique claramente por qué cada referido es necesario</li>
-                                <li>Mencione qué necesidades del participante se atenderán</li>
-                                <li>Indique si hay coordinación previa o contacto establecido</li>
+                                <li>{{ 'cases.form.referralTip1' | transloco }}</li>
+                                <li>{{ 'cases.form.referralTip2' | transloco }}</li>
+                                <li>{{ 'cases.form.referralTip3' | transloco }}</li>
+                                <li>{{ 'cases.form.referralTip4' | transloco }}</li>
                               </ul>
                             </div>
                           </div>
@@ -2238,12 +2232,12 @@
                         <ul class="list-inline mb-0 wizard mt-4">
                           <li class="previous list-inline-item">
                             <button type="button" class="btn btn-secondary" (click)="goToPreviousStep()">
-                              <i class="mdi mdi-arrow-left me-1"></i>Anterior
+                              <i class="mdi mdi-arrow-left me-1"></i>{{ 'app.previous' | transloco }}
                             </button>
                           </li>
                           <li class="next list-inline-item float-end">
                             <button type="button" class="btn btn-primary" (click)="goToNextStep()">
-                              Siguiente<i class="mdi mdi-arrow-right ms-1"></i>
+                              {{ 'app.next' | transloco }}<i class="mdi mdi-arrow-right ms-1"></i>
                             </button>
                           </li>
                         </ul>
@@ -2254,7 +2248,7 @@
                     <li [ngbNavItem]="13">
                       <a ngbNavLink class="rounded-0 pt-2 pb-2">
                         <i class="mdi mdi-bookmark-check me-1"></i>
-                        <span class="d-none d-sm-inline">Nota de Cierre</span>
+                        <span class="d-none d-sm-inline">{{ 'cases.form.closingNote' | transloco }}</span>
                       </a>
                       <ng-template ngbNavContent>
                         <p>
@@ -2270,9 +2264,9 @@
                         <div formGroupName="closingNote">
                           <div class="alert alert-warning">
                             <h6 class="alert-heading mb-2">
-                              <i class="mdi mdi-information me-1"></i>Nota de Cierre (Opcional)
+                              <i class="mdi mdi-information me-1"></i>{{ 'cases.form.closingNoteOptional' | transloco }}
                             </h6>
-                            <p class="mb-0 small">Complete esta sección solo si está cerrando el caso.</p>
+                            <p class="mb-0 small">{{ 'cases.form.closingNoteHint' | transloco }}</p>
                           </div>
 
                           @if (caseId && hasClosingNoteDocument) {
@@ -2313,56 +2307,56 @@
                           }
 
                           <div class="row mb-3">
-                            <label class="col-md-3 col-form-label">Fecha de cierre</label>
+                            <label class="col-md-3 col-form-label">{{ 'cases.form.closingDate' | transloco }}</label>
                             <div class="col-md-9">
                               <input type="date" class="form-control" formControlName="closureDate" />
                             </div>
                           </div>
 
                           <div class="row mb-3">
-                            <label class="col-md-3 col-form-label">Motivo de cierre</label>
+                            <label class="col-md-3 col-form-label">{{ 'cases.form.closingReason' | transloco }}</label>
                             <div class="col-md-9">
                               <textarea
                                 class="form-control"
                                 formControlName="closureReason"
                                 rows="3"
-                                placeholder="Describa el motivo del cierre..."
+                                [placeholder]="'cases.form.closingReasonPlaceholder' | transloco"
                               ></textarea>
                             </div>
                           </div>
 
                           <div class="row mb-3">
-                            <label class="col-md-3 col-form-label">Logros alcanzados</label>
+                            <label class="col-md-3 col-form-label">{{ 'cases.form.achievements' | transloco }}</label>
                             <div class="col-md-9">
                               <textarea
                                 class="form-control"
                                 formControlName="achievements"
                                 rows="4"
-                                placeholder="Enumere los logros alcanzados durante el proceso..."
+                                [placeholder]="'cases.form.achievementsPlaceholder' | transloco"
                               ></textarea>
                             </div>
                           </div>
 
                           <div class="row mb-3">
-                            <label class="col-md-3 col-form-label">Recomendaciones</label>
+                            <label class="col-md-3 col-form-label">{{ 'cases.form.recommendations' | transloco }}</label>
                             <div class="col-md-9">
                               <textarea
                                 class="form-control"
                                 formControlName="recommendations"
                                 rows="4"
-                                placeholder="Recomendaciones para el participante..."
+                                [placeholder]="'cases.form.recommendationsPlaceholder' | transloco"
                               ></textarea>
                             </div>
                           </div>
 
                           <div class="row mb-3">
-                            <label class="col-md-3 col-form-label">Sugerencias de seguimiento</label>
+                            <label class="col-md-3 col-form-label">{{ 'cases.form.followUpSuggestions' | transloco }}</label>
                             <div class="col-md-9">
                               <textarea
                                 class="form-control"
                                 formControlName="followUpSuggestions"
                                 rows="3"
-                                placeholder="Sugerencias de seguimiento..."
+                                [placeholder]="'cases.form.followUpSuggestionsPlaceholder' | transloco"
                               ></textarea>
                             </div>
                           </div>
@@ -2371,7 +2365,7 @@
                         <ul class="list-inline mb-0 wizard">
                           <li class="previous list-inline-item">
                             <button type="button" class="btn btn-secondary" (click)="goToPreviousStep()">
-                              Anterior
+                              {{ 'app.previous' | transloco }}
                             </button>
                           </li>
                           @if (!isViewMode) {
@@ -2382,7 +2376,7 @@
                               </button>
                               @if (isEditMode && caseId && !isCaseClosed) {
                                 <button type="button" class="btn btn-danger" (click)="closeCaseFromFinalStep()">
-                                  <i class="mdi mdi-lock-outline me-1"></i>Cerrar Caso
+                                  <i class="mdi mdi-lock-outline me-1"></i>{{ 'cases.form.closeCase' | transloco }}
                                 </button>
                               }
                             </li>
@@ -2398,14 +2392,12 @@
                 <ng-template #caseTypeModal let-modal>
                   <div class="modal-header">
                     <h5 class="modal-title">
-                      <i class="mdi mdi-clipboard-list-outline text-primary me-2"></i>Tipo de Caso
+                      <i class="mdi mdi-clipboard-list-outline text-primary me-2"></i>{{ 'cases.caseType' | transloco }}
                     </h5>
                   </div>
                   <div class="modal-body">
                     <p class="text-muted mb-3">
-                      Indique si este caso corresponde a una consulta breve o a un caso activo. Una consulta breve omite
-                      la composición familiar, el historial biopsicosocial y las demás secciones, dejando disponibles
-                      únicamente las notas de progreso, referidos y la nota de cierre.
+                      {{ 'cases.form.caseTypeHint' | transloco }}
                     </p>
                     <div class="row g-3">
                       <div class="col-md-6">
@@ -2423,12 +2415,11 @@
                               (change)="selectedCaseType = CaseType.ACTIVE_CASE"
                             />
                             <span class="form-check-label fw-semibold">
-                              <i class="mdi mdi-folder-account-outline me-1"></i>Caso Activo
+                              <i class="mdi mdi-folder-account-outline me-1"></i>{{ 'cases.activeCase' | transloco }}
                             </span>
                           </div>
                           <small class="text-muted d-block mt-1">
-                            Proceso completo: composición familiar, historial biopsicosocial, plan de intervención,
-                            notas de progreso, referidos y nota de cierre.
+                            {{ 'cases.form.activeCaseHint' | transloco }}
                           </small>
                         </label>
                       </div>
@@ -2447,11 +2438,11 @@
                               (change)="selectedCaseType = CaseType.BRIEF_CONSULTATION"
                             />
                             <span class="form-check-label fw-semibold">
-                              <i class="mdi mdi-clock-fast me-1"></i>Consulta Breve
+                              <i class="mdi mdi-clock-fast me-1"></i>{{ 'cases.briefConsultation' | transloco }}
                             </span>
                           </div>
                           <small class="text-muted d-block mt-1">
-                            Solo notas de progreso, referidos y nota de cierre.
+                            {{ 'cases.form.briefConsultationHint' | transloco }}
                           </small>
                         </label>
                       </div>
@@ -2460,7 +2451,7 @@
                     @if (selectedCaseType === CaseType.BRIEF_CONSULTATION) {
                       <div class="mt-3">
                         <label class="form-label fw-semibold" for="briefConsultationReason"
-                          >Motivo de la Consulta</label
+                          >{{ 'cases.form.consultationReason' | transloco }}</label
                         >
                         <textarea
                           id="briefConsultationReason"
@@ -2468,14 +2459,14 @@
                           rows="2"
                           [(ngModel)]="briefConsultationReason"
                           [ngModelOptions]="{ standalone: true }"
-                          placeholder="Describa brevemente el motivo de la consulta..."
+                          [placeholder]="'cases.form.consultationReasonPlaceholder' | transloco"
                         ></textarea>
                       </div>
                     }
                   </div>
                   <div class="modal-footer">
                     <button type="button" class="btn btn-primary" (click)="confirmCaseType()">
-                      Continuar<i class="mdi mdi-arrow-right ms-1"></i>
+                      {{ 'cases.form.continue' | transloco }}<i class="mdi mdi-arrow-right ms-1"></i>
                     </button>
                   </div>
                 </ng-template>
@@ -2483,8 +2474,8 @@
             </div>
           } @else {
             <div class="alert alert-danger">
-              <h5>Error: Formulario no inicializado</h5>
-              <p>El formulario no se ha podido inicializar correctamente. Por favor, recarga la página.</p>
+              <h5>{{ 'cases.form.formErrorTitle' | transloco }}</h5>
+              <p>{{ 'cases.form.formErrorHint' | transloco }}</p>
             </div>
           }
         </div>

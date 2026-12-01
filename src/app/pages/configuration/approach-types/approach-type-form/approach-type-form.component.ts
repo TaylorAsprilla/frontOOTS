@@ -1,9 +1,9 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { ApproachTypeService } from '../approach-type.service';
 import { NotificationService } from 'src/app/core/services/notification.service';
 
@@ -15,6 +15,7 @@ import { NotificationService } from 'src/app/core/services/notification.service'
   styleUrls: ['./approach-type-form.component.scss'],
 })
 export class ApproachTypeFormComponent implements OnInit, OnDestroy {
+  private readonly translocoService = inject(TranslocoService);
   approachTypeForm!: FormGroup;
   isEditMode = false;
   approachTypeId?: number;
@@ -71,7 +72,7 @@ export class ApproachTypeFormComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           console.error('Error loading approach type:', error);
-          this.notificationService.showError('Error al cargar el tipo de enfoque');
+          this.notificationService.showError(this.translocoService.translate('catalogs.loadError'));
           this.isLoading = false;
           this.router.navigate(['/configuration/approach-types']);
         },
@@ -98,15 +99,15 @@ export class ApproachTypeFormComponent implements OnInit, OnDestroy {
     request.pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
         const message = this.isEditMode
-          ? 'Tipo de enfoque actualizado exitosamente'
-          : 'Tipo de enfoque creado exitosamente';
+          ? this.translocoService.translate('catalogs.updated')
+          : this.translocoService.translate('catalogs.created');
         this.notificationService.showSuccess(message);
         this.router.navigate(['/configuration/approach-types']);
         this.isSubmitting = false;
       },
       error: (error) => {
         console.error('Error saving approach type:', error);
-        this.notificationService.showError('Error al guardar el tipo de enfoque');
+        this.notificationService.showError(this.translocoService.translate('catalogs.saveError'));
         this.isSubmitting = false;
       },
     });

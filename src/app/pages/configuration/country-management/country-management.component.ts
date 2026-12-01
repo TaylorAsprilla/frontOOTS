@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CountryService } from 'src/app/core/services/country.service';
 import { CommonModule } from '@angular/common';
@@ -13,11 +14,12 @@ interface Country {
 @Component({
   selector: 'app-country-management',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoModule],
   templateUrl: './country-management.component.html',
   styleUrls: ['./country-management.component.scss'],
 })
 export class CountryManagementComponent implements OnInit {
+  private readonly translocoService = inject(TranslocoService);
   countries: Country[] = [];
   countryForm: FormGroup;
   editingCountry: Country | null = null;
@@ -46,7 +48,7 @@ export class CountryManagementComponent implements OnInit {
         this.loading = false;
       },
       error: () => {
-        this.error = 'Error al cargar países';
+        this.error = this.translocoService.translate('catalogs.loadError');
         this.loading = false;
       },
     });
@@ -63,7 +65,7 @@ export class CountryManagementComponent implements OnInit {
           this.cancelEdit();
         },
         error: () => {
-          this.error = 'Error al editar país';
+          this.error = this.translocoService.translate('catalogs.saveError');
           this.loading = false;
         },
       });
@@ -74,7 +76,7 @@ export class CountryManagementComponent implements OnInit {
           this.countryForm.reset();
         },
         error: () => {
-          this.error = 'Error al crear país';
+          this.error = this.translocoService.translate('catalogs.saveError');
           this.loading = false;
         },
       });

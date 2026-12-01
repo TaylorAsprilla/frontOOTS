@@ -1,3 +1,4 @@
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import {
@@ -28,7 +29,7 @@ import { CaseDiscussionsService } from '../../services/case-discussions.service'
 @Component({
   selector: 'app-case-discussion-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, CaseDiscussionFamilyTableComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, CaseDiscussionFamilyTableComponent, TranslocoModule],
   templateUrl: './case-discussion-form.component.html',
   styleUrls: ['./case-discussion-form.component.scss'],
 })
@@ -37,6 +38,7 @@ export class CaseDiscussionFormComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   readonly roleService = inject(RoleService);
   private readonly tokenStorageService = inject(TokenStorageService);
   private readonly caseDiscussionsService = inject(CaseDiscussionsService);
@@ -188,7 +190,7 @@ export class CaseDiscussionFormComponent implements OnInit, OnDestroy {
               this.loadedDiscussion = discussion;
               this.patchDiscussion(discussion);
               this.applyFieldAccess();
-              this.notificationService.showSuccess('La discusión fue anulada exitosamente.');
+              this.notificationService.showSuccess(this.translocoService.translate('caseDiscussions.annulled'));
             },
           });
       });
@@ -355,7 +357,7 @@ export class CaseDiscussionFormComponent implements OnInit, OnDestroy {
 
     this.discussionForm.markAllAsTouched();
     if (this.discussionForm.invalid) {
-      this.notificationService.showWarning('Completa los campos requeridos antes de continuar.');
+      this.notificationService.showWarning(this.translocoService.translate('caseDiscussions.completeRequired'));
       return;
     }
 
@@ -391,7 +393,7 @@ export class CaseDiscussionFormComponent implements OnInit, OnDestroy {
                   this.loadedDiscussion = finalized;
                   this.patchDiscussion(finalized);
                   this.applyFieldAccess();
-                  this.notificationService.showSuccess('La discusión fue finalizada exitosamente.');
+                  this.notificationService.showSuccess(this.translocoService.translate('caseDiscussions.finalized'));
                   this.router.navigate(['/cases', this.caseId, 'discussions', this.discussionId]);
                 },
               });
@@ -402,8 +404,8 @@ export class CaseDiscussionFormComponent implements OnInit, OnDestroy {
           this.applyFieldAccess();
           this.notificationService.showSuccess(
             this.isEditMode || this.discussionId
-              ? 'La discusión fue actualizada exitosamente.'
-              : 'La discusión fue creada exitosamente.',
+              ? this.translocoService.translate('caseDiscussions.updated')
+              : this.translocoService.translate('caseDiscussions.created'),
           );
 
           if (!this.isEditMode && this.discussionId) {

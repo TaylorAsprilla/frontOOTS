@@ -1,3 +1,4 @@
+import { TranslocoService, TranslocoModule } from '@ngneat/transloco';
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
@@ -12,13 +13,14 @@ import { NotificationService } from '../../../../core/services/notification.serv
 @Component({
   selector: 'app-income-source-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, NgbPaginationModule, NgbTooltipModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, NgbPaginationModule, NgbTooltipModule, TranslocoModule],
   templateUrl: './income-source-list.component.html',
   styleUrl: './income-source-list.component.scss',
 })
 export class IncomeSourceListComponent implements OnInit, OnDestroy {
   private readonly incomeSourceService = inject(IncomeSourceService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly destroy$ = new Subject<void>();
 
@@ -68,7 +70,7 @@ export class IncomeSourceListComponent implements OnInit, OnDestroy {
           this.isLoading = false;
         },
         error: () => {
-          this.notificationService.showError('Error al cargar los fuentes de ingresos');
+          this.notificationService.showError(this.translocoService.translate('catalogs.loadError'));
           this.isLoading = false;
         },
       });
@@ -146,11 +148,11 @@ export class IncomeSourceListComponent implements OnInit, OnDestroy {
           .pipe(takeUntil(this.destroy$))
           .subscribe({
             next: () => {
-              this.notificationService.showSuccess('Estado civil eliminado correctamente');
+              this.notificationService.showSuccess(this.translocoService.translate('catalogs.deleted'));
               this.loadIncomeSourcees();
             },
             error: () => {
-              this.notificationService.showError('Error al eliminar el Fuente de Ingresos');
+              this.notificationService.showError(this.translocoService.translate('catalogs.deleteError'));
             },
           });
       }

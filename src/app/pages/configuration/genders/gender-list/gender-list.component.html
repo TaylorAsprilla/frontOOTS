@@ -8,23 +8,23 @@
                     <div class="col-sm-12 col-md-6">
                         <button type="button" class="btn btn-primary" (click)="createGender()">
                             <i class="fa fa-plus me-1"></i>
-                            Nuevo Género
+                            {{ 'gender.createNew' | transloco }}
                         </button>
                     </div>
                     <div class="col-sm-12 col-md-6">
                         <div class="d-flex justify-content-end gap-2">
                             <div class="position-relative">
-                                <input type="text" class="form-control" placeholder="Buscar..."
+                                <input type="text" class="form-control" [placeholder]="'gender.searchPlaceholder' | transloco"
                                     [formControl]="searchControl" />
                                 <i class="fa fa-search position-absolute top-50 end-0 translate-middle-y me-3"></i>
                             </div>
                             <select class="form-select" style="width: auto" [formControl]="statusFilter">
-                                <option value="all">Todos</option>
-                                <option value="active">Activos</option>
-                                <option value="inactive">Inactivos</option>
+                                <option value="all">{{ 'app.all' | transloco }}</option>
+                                <option value="active">{{ 'gender.filterActive' | transloco }}</option>
+                                <option value="inactive">{{ 'gender.filterInactive' | transloco }}</option>
                             </select>
                             <button type="button" class="btn btn-secondary" (click)="clearFilters()"
-                                ngbTooltip="Limpiar filtros">
+                                [ngbTooltip]="'app.clearFilters' | transloco">
                                 <i class="fa fa-times"></i>
                             </button>
                         </div>
@@ -34,7 +34,7 @@
                 @if (isLoading) {
                 <div class="text-center py-5">
                     <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Cargando...</span>
+                        <span class="visually-hidden">{{ 'common.loading' | transloco }}</span>
                     </div>
                 </div>
                 } @else {
@@ -47,11 +47,11 @@
                                     <i class="fa ms-1" [ngClass]="getSortIcon('id')"></i>
                                 </th>
                                 <th (click)="onSortChange('name')" style="cursor: pointer">
-                                    Nombre
+                                    {{ 'gender.name' | transloco }}
                                     <i class="fa ms-1" [ngClass]="getSortIcon('name')"></i>
                                 </th>
-                                <th>Estado</th>
-                                <th class="text-end">Acciones</th>
+                                <th>{{ 'gender.status' | transloco }}</th>
+                                <th class="text-end">{{ 'gender.actions' | transloco }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -59,7 +59,7 @@
                             <tr>
                                 <td colspan="4" class="text-center py-4">
                                     <i class="fa fa-inbox fa-3x text-muted mb-3"></i>
-                                    <p class="text-muted mb-0">No se encontraron géneros</p>
+                                    <p class="text-muted mb-0">{{ 'gender.noResults' | transloco }}</p>
                                 </td>
                             </tr>
                             } @else {
@@ -69,18 +69,18 @@
                                 <td>{{ gender.name }}</td>
                                 <td>
                                     @if (gender.isActive) {
-                                    <span class="badge bg-success">Activo</span>
+                                    <span class="badge bg-success">{{ 'gender.active' | transloco }}</span>
                                     } @else {
-                                    <span class="badge bg-danger">Inactivo</span>
+                                    <span class="badge bg-danger">{{ 'gender.inactive' | transloco }}</span>
                                     }
                                 </td>
                                 <td class="text-end">
                                     <button type="button" class="btn btn-sm btn-soft-primary me-1"
-                                        (click)="editGender(gender.id)" ngbTooltip="Editar">
+                                        (click)="editGender(gender.id)" [ngbTooltip]="'app.edit' | transloco">
                                         <i class="fa fa-edit"></i>
                                     </button>
                                     <button type="button" class="btn btn-sm btn-soft-danger"
-                                        (click)="deleteGender(gender.id, gender.name)" ngbTooltip="Eliminar">
+                                        (click)="deleteGender(gender.id, gender.name)" [ngbTooltip]="'app.delete' | transloco">
                                         <i class="fa fa-trash-alt"></i>
                                     </button>
                                 </td>
@@ -95,8 +95,8 @@
                 <div class="row mt-3">
                     <div class="col-sm-12 col-md-5">
                         <div class="text-muted">
-                            Mostrando {{ Math.min((currentPage - 1) * pageSize + 1, totalItems) }} a
-                            {{ Math.min(currentPage * pageSize, totalItems) }} de {{ totalItems }} registros
+                            {{ 'gender.showing' | transloco }} {{ Math.min((currentPage - 1) * pageSize + 1, totalItems) }} a
+                            {{ Math.min(currentPage * pageSize, totalItems) }} {{ 'gender.of' | transloco }} {{ totalItems }} {{ 'catalogs.records' | transloco }}
                         </div>
                     </div>
                     <div class="col-sm-12 col-md-7">

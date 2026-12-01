@@ -1,3 +1,4 @@
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -11,7 +12,7 @@ import { CaseDiscussionsService } from '../../services/case-discussions.service'
 @Component({
   selector: 'app-case-discussion-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, DatePipe],
+  imports: [CommonModule, RouterModule, DatePipe, TranslocoModule],
   templateUrl: './case-discussion-detail.component.html',
   styleUrls: ['./case-discussion-detail.component.scss'],
 })
@@ -19,6 +20,7 @@ export class CaseDiscussionDetailComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly caseDiscussionsService = inject(CaseDiscussionsService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translocoService = inject(TranslocoService);
   private readonly roleService = inject(RoleService);
   private readonly destroy$ = new Subject<void>();
 
@@ -94,7 +96,7 @@ export class CaseDiscussionDetailComponent implements OnInit, OnDestroy {
           URL.revokeObjectURL(url);
         },
         error: () => {
-          this.notificationService.showError('No se pudo descargar el PDF de la discusión del caso.');
+          this.notificationService.showError(this.translocoService.translate('caseDiscussions.pdfError'));
         },
       });
   }

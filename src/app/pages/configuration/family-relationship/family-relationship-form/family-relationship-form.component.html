@@ -3,7 +3,7 @@
     <div class="col-12">
       <div class="card">
         <div class="card-body">
-          <h4 class="card-title mb-4">{{ isEditMode ? 'Editar' : 'Crear' }} Parentesco</h4>
+          <h4 class="card-title mb-4">{{ isEditMode ? 'Editar' : 'Crear' }} {{ 'familyRelationship.title' | transloco }}</h4>
 
           @if (isLoading) {
           <div class="text-center py-5">
@@ -14,14 +14,14 @@
           @if (!isLoading) {
           <form [formGroup]="familyRelationshipForm" (ngSubmit)="onSubmit()">
             <div class="mb-3">
-              <label for="name" class="form-label">Nombre <span class="text-danger">*</span></label>
+              <label for="name" class="form-label">{{ 'familyRelationship.name' | transloco }} <span class="text-danger">*</span></label>
               <input
                 type="text"
                 id="name"
                 class="form-control"
                 formControlName="name"
                 [class.is-invalid]="hasFieldError('name')"
-                placeholder="Ej: Soltero, Casado, Divorciado..."
+                [placeholder]="'familyRelationship.namePlaceholder' | transloco"
               />
               @if (hasFieldError('name')) {
               <div class="invalid-feedback">{{ getFieldError('name') }}</div>
@@ -36,7 +36,7 @@
                   class="form-check-input"
                   formControlName="isActive"
                 />
-                <label for="isActive" class="form-check-label">Activo</label>
+                <label for="isActive" class="form-check-label">{{ 'familyRelationship.active' | transloco }}</label>
               </div>
             </div>
 
@@ -48,7 +48,7 @@
                 {{ isEditMode ? 'Actualizar' : 'Crear' }}
               </button>
               <button type="button" class="btn btn-secondary" routerLink="/configuration/family-relationship">
-                Cancelar
+                {{ 'common.cancel' | transloco }}
               </button>
             </div>
           </form>
