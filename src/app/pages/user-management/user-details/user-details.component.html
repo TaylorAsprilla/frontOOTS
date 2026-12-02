@@ -255,7 +255,7 @@
       </div>
     }
   </div>
-  @if (isAdmin()) {
+  @if (canResetPassword(selectedUser)) {
     <div class="modal-footer justify-content-center border-0 pb-4">
       <button type="button" class="btn btn-warning" (click)="openResetPasswordModal(selectedUser!)">
         <i class="mdi mdi-lock-reset me-1"></i>{{ 'usersUi.resetPassword' | transloco }}

@@ -76,6 +76,17 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * ADMIN o ADMIN_COUNTRY pueden restablecer contraseñas (el backend limita
+   * ADMIN_COUNTRY a su país y a usuarios no administradores).
+   */
+  canResetPassword(user: UserInfoInterface | null): boolean {
+    if (this.roleService.isAdmin()) return true;
+    if (!this.roleService.isAdminCountry() || !user) return false;
+    const roleName = String((user as any).role?.name ?? (user as any).role ?? '').toUpperCase();
+    return roleName !== 'ADMIN' && roleName !== 'ADMIN_COUNTRY';
+  }
+
+  /**
    * Cierra el modal y navega a la página de edición del usuario
    */
   navigateToEdit(user: UserInfoInterface): void {
