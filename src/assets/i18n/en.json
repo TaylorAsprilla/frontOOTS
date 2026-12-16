@@ -1292,6 +1292,7 @@
       "selectApproachType": "Select an approach type",
       "process": "Process",
       "selectProcess": "Select a process",
+      "noteTypesRequired": "Select the approach type and process for each attended note",
       "interventionSummary": "Intervention summary",
       "interventionSummaryPlaceholder": "Summary of the intervention carried out...",
       "observationsPlaceholder": "Observations...",

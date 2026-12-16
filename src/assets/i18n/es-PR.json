@@ -1292,6 +1292,7 @@
       "selectApproachType": "Seleccione un tipo de abordaje",
       "process": "Proceso",
       "selectProcess": "Seleccione un proceso",
+      "noteTypesRequired": "Seleccione el tipo de abordaje y el proceso en cada nota con asistencia",
       "interventionSummary": "Resumen de Intervención",
       "interventionSummaryPlaceholder": "Resumen de la intervención realizada...",
       "observationsPlaceholder": "Observaciones...",

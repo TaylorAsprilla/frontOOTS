@@ -1218,13 +1218,21 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
    */
   private setupProgressNoteAttendanceToggle(noteGroup: FormGroup): void {
     const absenceReasonControl = noteGroup.get('absenceReason');
+    const typeControls = [noteGroup.get('approachTypeId'), noteGroup.get('processTypeId')];
+    const apply = (attended: boolean) => {
+      absenceReasonControl?.setValidators(attended ? [] : [Validators.required]);
+      absenceReasonControl?.updateValueAndValidity();
+      // Si asistió, el tipo de abordaje y el proceso son obligatorios
+      typeControls.forEach((c) => {
+        c?.setValidators(attended ? [Validators.required] : []);
+        c?.updateValueAndValidity({ emitEvent: false });
+      });
+    };
+    apply(noteGroup.get('attended')?.value !== false);
     noteGroup
       .get('attended')
       ?.valueChanges.pipe(takeUntil(this.destroy$))
-      .subscribe((attended) => {
-        absenceReasonControl?.setValidators(attended ? [] : [Validators.required]);
-        absenceReasonControl?.updateValueAndValidity();
-      });
+      .subscribe((attended) => apply(attended));
   }
 
   /**
@@ -1250,8 +1258,9 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
       startTime: note.startTime,
       endTime: note.endTime || undefined,
       attended: true,
-      approachTypeId: Number(note.approachTypeId),
-      processTypeId: Number(note.processTypeId),
+      // Vacío => undefined (Number('') daría 0 y violaría la llave foránea)
+      approachTypeId: note.approachTypeId ? Number(note.approachTypeId) : undefined,
+      processTypeId: note.processTypeId ? Number(note.processTypeId) : undefined,
       summary: note.summary,
       observations: note.observations,
       agreements: note.agreements,
@@ -1263,6 +1272,17 @@ export class CreateCaseComponent implements OnInit, AfterViewInit, OnDestroy, Ha
    */
   saveProgressNotes(): void {
     if (!this.caseId || this.isSavingProgressNotes) return;
+
+    // Solo se exigen en notas nuevas (las ya guardadas, antiguas, pueden no tenerlos)
+    const missingTypes = this.progressNotesArray.controls.some((c) => {
+      const g = c as FormGroup;
+      return !g.get('id')?.value && g.get('attended')?.value !== false && (g.get('approachTypeId')?.invalid || g.get('processTypeId')?.invalid);
+    });
+    if (missingTypes) {
+      this.progressNotesArray.controls.forEach((c) => c.markAllAsTouched());
+      this.notificationService.showError(this.translocoService.translate('cases.form.noteTypesRequired'));
+      return;
+    }
 
     const partial = this.mapStepDataToDto(11);
     if (!partial) return;

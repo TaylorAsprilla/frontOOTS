@@ -2060,7 +2060,7 @@
                                           <label class="form-label fw-semibold text-secondary small text-uppercase">
                                             <i class="mdi mdi-tag-outline me-1"></i>{{ 'cases.form.approachType' | transloco }}
                                           </label>
-                                          <select formControlName="approachTypeId" class="form-select">
+                                          <select formControlName="approachTypeId" class="form-select" [class.is-invalid]="note.get('approachTypeId')?.invalid && note.get('approachTypeId')?.touched">
                                             <option value="" disabled selected>{{ 'cases.form.selectApproachType' | transloco }}</option>
                                             @for (approachType of approachTypes; track approachType.id) {
                                               <option [value]="approachType.id">{{ approachType.name }}</option>
@@ -2071,7 +2071,7 @@
                                           <label class="form-label fw-semibold text-secondary small text-uppercase">
                                             <i class="mdi mdi-cog-outline me-1"></i>{{ 'cases.form.process' | transloco }}
                                           </label>
-                                          <select formControlName="processTypeId" class="form-select">
+                                          <select formControlName="processTypeId" class="form-select" [class.is-invalid]="note.get('processTypeId')?.invalid && note.get('processTypeId')?.touched">
                                             <option value="" disabled selected>{{ 'cases.form.selectProcess' | transloco }}</option>
                                             @for (processType of processTypes; track processType.id) {
                                               <option [value]="processType.id">{{ processType.name }}</option>
