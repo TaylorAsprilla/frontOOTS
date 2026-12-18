@@ -135,11 +135,11 @@ export class RecoverPasswordComponent implements OnInit {
       error: (error) => {
         this.loading = false;
 
-        if (error.status === 422) {
-          this.errorMessage = 'El correo electrónico ingresado no es válido';
-        } else {
-          this.errorMessage = 'Error al procesar la solicitud. Intenta nuevamente más tarde.';
-        }
+        // AuthService ya convierte el error en un texto (mensaje del backend o genérico)
+        this.errorMessage =
+          typeof error === 'string' && error
+            ? error
+            : 'Error al procesar la solicitud. Intenta nuevamente más tarde.';
       },
     });
   }
